@@ -25,6 +25,8 @@ b.n{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
 <style>
 header{background:var(--red);color:#fff;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
 header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
+#go{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);min-width:168px;min-height:64px;font-size:22px;white-space:nowrap;border:0;border-radius:32px;background:#fff;color:#a50d26}#go.rec{background:var(--red);color:#fff;box-shadow:0 0 0 3px #fff}
+.stage.live .key{display:none}
 #flip{position:absolute;right:16px;top:12px;background:#000a;border-color:#fff8;color:#fff}
 .src{display:flex;flex-wrap:wrap;gap:8px}
 .src button,.src .btn{border-color:#fff;background:transparent}.src .main{background:#fff;color:#a50d26}
@@ -42,7 +44,7 @@ header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
 #steps{background:var(--field);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:10px}
 #steps>p{grid-column:1/-1}.st{display:flex;align-items:stretch;gap:4px}.st button{min-height:52px}
 .st .go1{flex:1;display:grid;justify-items:start;align-content:center;text-align:left;line-height:1.3;padding:6px 12px}.st small{font-weight:400;font-size:13px;color:var(--soft)}
-.st .on{background:var(--red);border-color:var(--red);color:#fff}.st .on small{color:#fff}.st .go1:disabled{opacity:1;color:var(--soft);border-style:dashed}
+.st .on{background:var(--red);border-color:var(--red);color:#fff}.st .on small,.st .go1.on:disabled{color:#fff}.st .go1:disabled{opacity:1;color:var(--soft);border-style:dashed}
 @media(max-width:600px){.st{flex-direction:column}.st .go1{padding:6px 8px;font-size:15px}.st .re{min-height:44px}}
 </style>
 <nav id="steps" class="band" aria-label="拍摄步骤"></nav>
@@ -66,7 +68,7 @@ header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
 </style>
 <section class="work" aria-label="分析画面">
 <div class="stage" id="stage"><canvas id="cv" role="img" aria-label="人体骨架与运动轨迹"></canvas><video id="vid" muted playsinline></video>
-<span class="tag" id="tag"></span><span class="key"><i class="g">红线</i> 发力　<i class="b">蓝线</i> 还原</span><button id="flip" hidden>切换镜头</button>
+<span class="tag" id="tag"></span><span class="key"><i class="g">红线</i> 发力　<i class="b">蓝线</i> 还原</span><button id="flip" hidden>切换镜头</button><button id="go" hidden>开始</button>
 <div class="msg" id="msg" hidden role="status"><p id="msgt"></p><progress id="prog" max="1"></progress><button id="msgb">知道了</button><button id="msgc" hidden></button></div></div>
 <div class="read"><div class="cnt"><b class="n" id="cnt">0</b> 次</div>
 <dl><div><dt id="jname"></dt><dd><b class="n" id="ang">–</b></dd></div><div><dt id="l1">上一次最小角度</dt><dd><b class="n" id="rmin">–</b></dd></div><div><dt id="l2">水平偏移</dt><dd><b class="n" id="rdr">–</b></dd></div><div><dt id="l3">发力速度</dt><dd><b class="n" id="rv">–</b></dd></div></dl>
@@ -81,7 +83,7 @@ header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
 .set label{display:grid;gap:4px;font-size:14px;color:var(--soft)}.set select,.set input{width:100%;color:var(--ink);font-size:16px}
 </style>
 <section class="band ctl"><div class="play"><button id="play">播放</button><div><svg id="chart" aria-hidden="true"></svg><input id="seek" type="range" min="0" max="1000" value="0" aria-label="回放进度"></div></div>
-<div class="set"><label>动作<select id="ex"></select></label><label id="viewl">拍摄角度<select id="view"><option value="auto">自动判断</option><option value="side">侧面</option><option value="front">正面</option><option value="back">背面</option></select></label><label>追踪点<select id="pt"></select></label><label id="sidel">朝向镜头的一侧<select id="side"><option value="auto">自动</option><option value="l">左侧</option><option value="r">右侧</option></select></label><label>目标角度（°）<input id="goal" type="number" inputmode="numeric" min="20" max="170"></label><label>身高（cm）<input id="ht" type="number" inputmode="numeric" min="100" max="230"></label><label>识别模型<select id="model"><option value="1">精准</option><option value="0">快速（旧手机）</option></select></label></div></section>
+<div class="set"><label>动作<select id="ex"></select></label><label id="viewl">拍摄角度<select id="view"><option value="auto">自动判断</option><option value="side">侧面</option><option value="front">正面</option><option value="back">背面</option></select></label><label>追踪点<select id="pt"></select></label><label id="sidel">朝向镜头的一侧<select id="side"><option value="auto">自动</option><option value="l">左侧</option><option value="r">右侧</option></select></label><label>目标角度（°）<input id="goal" type="number" inputmode="numeric" min="20" max="170"></label><label>身高（cm）<input id="ht" type="number" inputmode="numeric" min="100" max="230"></label><label>识别模型<select id="model"><option value="1">精准</option><option value="0">快速（旧手机）</option></select></label><label>自动结束<select id="rest"><option value="5">停下 5 秒后</option><option value="10">停下 10 秒后</option><option value="20">停下 20 秒后</option><option value="0">不自动，我自己按</option></select></label><label>语音报数<select id="voice"><option value="1">开</option><option value="0">关</option></select></label></div></section>
 
 <style>
 #report{border-bottom:1px solid var(--line)}#report ul{margin:0 0 20px;padding:0;list-style:none;font-size:18px;line-height:1.5}#report li{padding:4px 0}#report li.go{font-weight:600}
@@ -104,7 +106,7 @@ td b.n{font-size:22px}td svg{width:56px;height:56px;display:block}
 <p class="small" id="cmnote" style="margin-top:12px"></p>
 <div class="acts"><input id="kg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="重量 kg" aria-label="重量 kg"><button id="save">保存这组</button><button id="csv">复制数据（CSV）</button><button id="drive">保存视频到 Google Drive</button><button id="unlink" hidden>断开 Google Drive</button><a id="dlink" target="_blank" rel="noopener" hidden>在 Drive 里打开</a><span class="small" id="ok" role="status"></span></div></section>
 <section class="band low"><div><h2>训练记录</h2><div id="logs"></div></div>
-<div><h2>从哪边拍</h2><ul><li>深蹲、硬拉、推举、弯举、引体向上要拍两个方向：先侧面，再正面或背面。两组用同样的重量和次数，中间休息够。</li><li><strong>侧面：</strong>看深度、杠铃前后轨迹、躯干前倾。角度最准，深蹲和硬拉优先用它。</li><li><strong>正面：</strong>看左右高低、身体偏移、膝盖内扣。推举、引体向上、弯举也适合。</li><li><strong>背面：</strong>和正面看的一样，适合正面被杠铃或架子挡住时。弯举不适合，手会被身体挡住。</li><li>正对或正侧着拍，不要斜 45°。手机与髋部同高，固定不动，全身入镜，画面里只有你一个人。</li><li>正面和背面的关节角度靠模型估计前后深度，误差比侧面大。距离和速度由身高推算，适合自己前后对比。</li></ul><p class="small">视频只在你的设备里分析。只有你点“保存视频到 Google Drive”时，视频才会离开这台设备。</p></div></section>
+<div><h2>从哪边拍</h2><ul><li>深蹲、硬拉、推举、弯举、引体向上要拍两个方向：先侧面，再正面或背面。两组用同样的重量和次数，中间休息够。</li><li><strong>侧面：</strong>看深度、杠铃前后轨迹、躯干前倾。角度最准，深蹲和硬拉优先用它。</li><li><strong>正面：</strong>看左右高低、身体偏移、膝盖内扣。推举、引体向上、弯举也适合。</li><li><strong>背面：</strong>和正面看的一样，适合正面被杠铃或架子挡住时。弯举不适合，手会被身体挡住。</li><li>正对或正侧着拍，不要斜 45°。手机与髋部同高，固定不动，全身入镜，画面里只有你一个人。</li><li>正面和背面的关节角度靠模型估计前后深度，误差比侧面大。距离和速度由身高推算，适合自己前后对比。</li></ul><p class="small">视频只在你的设备里分析，未完成的一组会在本机保留 24 小时。只有你点“保存视频到 Google Drive”时，视频才会离开这台设备。</p></div></section>
 
 <script src="config.js"></script>
 <script src="pose/pose.js"></script>
@@ -115,6 +117,9 @@ const IDX={n:0,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27
 const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖'};
 // j: 测角三点; hi/lo: 伸直/弯曲判定; pull: 弯曲方向是发力; d: 示例姿势 [小腿,大腿,躯干,上臂,前臂] 与竖直方向夹角
 const EN={
+'停止':'Stop','取消':'Cancel','关闭摄像头':'Close camera','自动结束':'Ends by itself','停下 5 秒后':'After 5 s still','停下 10 秒后':'After 10 s still','停下 20 秒后':'After 20 s still','不自动，我自己按':'Never, I’ll tap Stop','角度没错，开始':'Angle is right, start','现在看起来是{}，这一步要拍{}':'This looks like the {}. This step needs: {}','镜头还看不清{}':'Can’t see your {} clearly yet','看到你了，请直接开始做':'I can see you. Start your set','看到你了，保持一下':'I can see you. Hold still','镜头已连接：{}':'Camera linked: {}','正在观测：{}':'Tracking: {}','手臂和肩膀':'arms and shoulders','从肩膀到脚踝':'body from shoulders to ankles',
+'语音报数':'Voice','开':'On','关':'Off','已恢复之前拍好的{}（{} 次）。接下来拍{}，用同样的重量和次数。':'Restored your {} set ({} reps). Next, film this angle with the same weight and reps: {}.','已恢复之前两个角度的数据，综合报告还没有保存。':'Restored both angles. The combined report has not been saved yet.','放弃，重新开始':'Discard and start over',
+'语音已打开':'Voice is on','开始':'Go','{}，幅度不够':'{}, go further','{}，膝盖往外打开':'{}, push your knees out','{}，左边低了':'{}, left side is low','{}，右边低了':'{}, right side is low','看不到你，请调整位置':'I can’t see you. Adjust your position','{} 次，结束':'{} reps. Done','方向不对，请重拍':'Wrong angle. Film it again','这个角度完成，接着拍{}':'This angle is done. Next: {}','两个角度都完成了':'Both angles are done',
 '拍侧面':'Film side','拍正面':'Film front','拍背面':'Film back','上传侧面视频':'Upload side video','上传正面视频':'Upload front video','上传背面视频':'Upload back video','开始新的一组':'Start a new set',
 '正面或背面':'Front or back','背面或正面':'Back or front','综合报告':'Combined report','待拍':'To film','正在拍':'Filming','下一步':'Next','{} 次':'{} reps','重拍':'Redo','已完成':'Ready','两个角度都拍完才有':'Needs both angles','示例':'Demo','这个动作只需拍一个方向，建议从侧面拍。':'This exercise needs one angle only. The side is best.','拍摄步骤':'Filming steps',
 '没有识别到完整的动作，这个角度要重拍。请看页面底部的拍摄建议。':'No complete rep was detected, so film this angle again. See the filming tips at the bottom of the page.','这段看起来是从{}拍的，这一步需要{}。':'This looks filmed from the {}. This step needs: {}.','角度没错，照样使用':'The angle is right, use it','{}完成，共 {} 次。接着把手机移到{}，用同样的重量和次数再拍一组。':'{} done, {} reps. Now move the phone ({}) and film another set with the same weight and reps.','继续':'Continue','两个角度都完成了，综合报告已经出来。':'Both angles are done. Your combined report is ready.','看报告':'See report',
@@ -129,7 +134,7 @@ const EN={
 '背面：':'Back: ','和正面看的一样，适合正面被杠铃或架子挡住时。弯举不适合，手会被身体挡住。':'shows the same as the front, for when the bar or rack blocks the front view. Not for curls, because your body hides your hands.',
 '正对或正侧着拍，不要斜 45°。手机与髋部同高，固定不动，全身入镜，画面里只有你一个人。':'Film straight on or straight from the side, not at 45°. Keep the phone still at hip height, with your whole body in frame and nobody else.',
 '正面和背面的关节角度靠模型估计前后深度，误差比侧面大。距离和速度由身高推算，适合自己前后对比。':'From the front or back, joint angles rely on estimated depth and are less accurate than from the side. Distance and speed are worked out from your height, so use them to compare your own sets.',
-'视频只在你的设备里分析。只有你点“保存视频到 Google Drive”时，视频才会离开这台设备。':'Videos are analysed on your device. A video leaves it only when you tap “Save video to Google Drive”.','视频只在你的浏览器里分析，不会上传。':'Videos are analysed in your browser and are never uploaded.',
+'视频只在你的设备里分析，未完成的一组会在本机保留 24 小时。只有你点“保存视频到 Google Drive”时，视频才会离开这台设备。':'Videos are analysed on your device, and an unfinished set is kept there for 24 hours. A video leaves it only when you tap “Save video to Google Drive”.','视频只在你的浏览器里分析，不会上传。未完成的一组会在本机保留 24 小时。':'Videos are analysed in your browser and are never uploaded. An unfinished set is kept on this device for 24 hours.',
 '手腕（杠铃）':'Wrist (bar)','肩膀':'Shoulder','手肘':'Elbow','髋部':'Hip','膝盖':'Knee','深蹲':'Squat','硬拉':'Deadlift','卧推':'Bench press','站姿推举':'Overhead press','引体向上':'Pull-up','俯卧撑':'Push-up','二头弯举':'Biceps curl','膝关节角度':'Knee angle','髋关节角度':'Hip angle','肘关节角度':'Elbow angle',
 '持平':'Level','左低 {} cm':'Left low {} cm','右低 {} cm':'Right low {} cm','左':'L','右':'R','约 ':'~','左右高低差':'Left-right tilt','膝宽/踝宽':'Knee/ankle width','身体左右偏移':'Body shift','还没有识别到动作':'No reps detected yet','膝盖向内收':'knees caving in',
 '第 {} 次：{}':'Rep {}: {}','，':', ','第 {} 次幅度不够：离目标 {}° 还差 {}°':'Rep {} was short: {}° target missed by {}°','第 {} 次幅度达标':'Rep {} reached the target','目标 {}°':'Target {}°',
@@ -157,13 +162,14 @@ const fill=()=>{for(const[id,o]of[['ex',Object.entries(EX).map(([k,e])=>[k,e.n])
 const still=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const z=n.data.trim();if(/[一-龥]/.test(z)&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#langs')){const m=n;still.push([v=>m.data=v,z,m.data])}}
 for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const a of['aria-label','placeholder'])if(/[一-龥]/.test(e.getAttribute(a)||''))still.push([v=>e.setAttribute(a,v),e.getAttribute(a),e.getAttribute(a)])}
 let tagF=()=>'';const tag=f=>{tagF=f;$('tag').textContent=f()};
-function setLang(l){lang=l==='en'?'en':'zh';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=W('健身动作轨迹');for(const[set,z,raw]of still)set(lang==='zh'?raw:raw.replace(z,()=>W(z)));$('lang').textContent=lang==='en'?'华文':'English';fill();$('jname').textContent=W(ex().jn);if(T){buttons();tag(tagF);paint();logs()}}
+function setLang(l){lang=l==='en'?'en':'zh';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=W('健身动作轨迹');for(const[set,z,raw]of still)set(lang==='zh'?raw:raw.replace(z,()=>W(z)));$('lang').textContent=lang==='en'?'华文':'English';fill();$('jname').textContent=W(ex().jn);if(T){buttons();tag(tagF);paint();report();logs()}}
 lang=mem.lang==='en'?'en':'zh';fill();
-$('ex').value=EX[mem.ex]?mem.ex:'squat';$('ht').value=mem.ht||170;$('model').value=mem.model??'1';
+$('ex').value=EX[mem.ex]?mem.ex:'squat';$('ht').value=mem.ht||170;$('model').value=mem.model??'1';$('voice').value=mem.voice??'1';$('rest').value=mem.rest??'10';
 const ex=()=>EX[$('ex').value],goal=()=>+$('goal').value||ex().goal;
 const syncEx=()=>{$('pt').value=ex().pt;$('goal').value=mem.goal[$('ex').value]||ex().goal;$('jname').textContent=W(ex().jn)};syncEx();
 const buttons=()=>{const live=mode==='live',done=two()&&plan.step==='r'&&!plan.demo,v=!two()?null:plan.demo||plan.step==='a'||done?'side':ex().b[0];
- $('cam').textContent=live?L`结束这组`:done?L`开始新的一组`:v?W('拍'+VN[v]):L`打开摄像头`;$('upt').textContent=v?W('上传'+VN[v]+'视频'):L`上传视频`;$('play').textContent=live?L`结束`:playing?L`暂停`:L`播放`};
+ $('go').hidden=$('flip').hidden=!live;$('stage').classList.toggle('live',live);if(live){$('go').hidden=!armed&&!wrong;$('go').textContent=armed?L`停止`:L`角度没错，开始`;$('go').className=armed?'rec':'';$('flip').hidden=armed}$('ex').disabled=live&&armed;
+ $('play').disabled=live&&!armed||mode==='file';$('cam').textContent=live?(armed?L`停止`:L`关闭摄像头`):done?L`开始新的一组`:v?W('拍'+VN[v]):L`打开摄像头`;$('upt').textContent=v?W('上传'+VN[v]+'视频'):L`上传视频`;$('play').textContent=live?L`停止`:playing?L`暂停`:L`播放`};
 
 /* ---------- 轨迹与计次 ---------- */
 const DRIVE=true;let frames=[],T,mode='demo',ar=1.33,cur=0,playing=false,mirror=false;
@@ -193,8 +199,8 @@ function push(f){
  const S=T.s,pr=S.at(-1),v=pr&&f.t-pr.t<.5?pr.a+(raw-pr.a)*Math.min(1,(f.t-pr.t)*18):raw,i=S.length;
  S.push({t:f.t,a:v,x:q2[0],y:q2[1],...ex2});
  const [s,h,k,n]=['s','h','k','a'].map(g);
- if(face()&&/bench|push/.test($('ex').value)){const l=f.p.ls,q=f.p.rs;T.lens.push(Math.hypot(l[0]-q[0],l[1]-q[1])*.779/.23)}
- else if(Math.min(s[2],h[2],k[2],n[2])>.5)T.lens.push(Math.hypot(s[0]-h[0],s[1]-h[1])+Math.hypot(h[0]-k[0],h[1]-k[1])+Math.hypot(k[0]-n[0],k[1]-n[1]));
+ if(face()&&/bench|push/.test($('ex').value)){const l=f.p.ls,q=f.p.rs;T.lens.push([f.t,Math.hypot(l[0]-q[0],l[1]-q[1])*.779/.23])}
+ else if(Math.min(s[2],h[2],k[2],n[2])>.5)T.lens.push([f.t,Math.hypot(s[0]-h[0],s[1]-h[1])+Math.hypot(h[0]-k[0],h[1]-k[1])+Math.hypot(k[0]-n[0],k[1]-n[1])]);
  const L=T.reps.at(-1);if(L?.open){if(v>S[i-1].a+.15)L.e=i;else L.open=false}
  if(v>=e.hi){
   if(T.flex){T.flex=false;
@@ -205,7 +211,7 @@ function push(f){
  else if(v<e.lo){T.flex=true;T.bot=i}
 }
 function redo(){T=mk();for(const f of frames)push(f);paint()}
-const cmPer=()=>{if(T.lens.length<10)return null;const a=[...T.lens].sort((x,y)=>x-y);return(+$('ht').value||170)*.779/a[Math.floor(a.length*.9)]};
+const cmPer=()=>{const R0=T.reps,t0=R0.length?T.s[R0[0].s].t-1:0,t1=R0.length?T.s[R0.at(-1).e].t+.5:1e9,a=T.lens.filter(q=>q[0]>=t0&&q[0]<=t1).map(q=>q[1]).sort((x,y)=>x-y);if(a.length<10)return null;return(+$('ht').value||170)*.779/a[Math.floor(a.length*.9)]};
 function stat(r){const S=T.s,c=cmPer(),seg=S.slice(r.s,r.e+1),xs=seg.map(p=>p.x),ys=seg.map(p=>p.y),pull=ex().pull,
  t1=S[r.b].t-S[r.s].t,t2=S[r.e].t-S[r.b].t,rise=pull?Math.abs(S[r.b].y-S[r.s].y):Math.abs(S[r.e].y-S[r.b].y),up=pull?t1:t2,dn=pull?t2:t1;
  let tl=null,sh=null,kr=null;
@@ -300,12 +306,12 @@ let last=0;
 function setPlay(v){playing=v;buttons();if(hasVid&&mode==='replay'){if(v)vid.play().catch(()=>{});else vid.pause()}last=performance.now()}
 function tick(now){
  if(playing&&(mode==='demo'||mode==='replay')){
-  if(hasVid){cur=vid.currentTime;if(vid.ended||cur>=dur()){setPlay(false)}}else{cur+=Math.min(.1,(now-last)/1000);if(cur>dur())cur=0}
+  if(hasVid){cur=vid.currentTime+voff;if(vid.ended||cur>=dur()){setPlay(false)}}else{cur+=Math.min(.1,(now-last)/1000);if(cur>dur())cur=0}
   last=now;draw();readout();head()}
  requestAnimationFrame(tick)}
-function seek(t){if(mode!=='demo'&&mode!=='replay')return;cur=Math.max(0,Math.min(dur(),t));if(hasVid){vid.currentTime=cur}draw();readout();head()}
+function seek(t){if(mode!=='demo'&&mode!=='replay')return;cur=Math.max(0,Math.min(dur(),t));if(hasVid){vid.currentTime=Math.max(0,cur-voff)}draw();readout();head()}
 vid.addEventListener('seeked',()=>{if(mode==='replay')draw()});
-$('play').onclick=()=>{if(mode==='live'){stopCam();return}if(!playing&&cur>=dur()-.05)seek(0);setPlay(!playing)};
+$('play').onclick=()=>{if(mode==='live'){$('go').click();return}if(!playing&&cur>=dur()-.05)seek(0);setPlay(!playing)};
 $('seek').oninput=e=>{setPlay(false);seek(e.target.value/1000*dur())};
 $('chart').onclick=e=>{setPlay(false);seek(e.offsetX/$('chart').clientWidth*dur())};
 
@@ -326,32 +332,59 @@ async function loadPose(){
 }
 async function detect(t,base){got=null;await pose.send({image:vid},base+t*1000);clock=base+t*1000;if(!got)return null;const p={},w=got.poseWorldLandmarks?{}:null;for(const k in IDX){const l=got.poseLandmarks[IDX[k]],g=w&&got.poseWorldLandmarks[IDX[k]];p[k]=[l.x*ar,l.y,l.visibility??1];if(w)w[k]=[g.x,g.y,g.z]}return{t,p,w}}
 const add=f=>{frames.push(f);if(frames.length%30===0&&(pickSide()!==T.side||pickView()!==T.view))redo();else push(f)};
-let stream=null,facing='environment',objUrl=null;
-let clip=null,recd=null;
-function record(st){recd=null;if(!DRIVE||!window.MediaRecorder)return;const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!type)return;
- try{const me={parts:[],keep:false},m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4e6});me.m=m;m.ondataavailable=e=>e.data.size&&me.parts.push(e.data);m.onstop=()=>{if(me.keep&&(recd===me||me.take)&&me.parts.length){const old=clip;clip=new Blob(me.parts,{type:type.split(';')[0]});if(me.take)me.take.clip=clip;if(recd!==me)clip=old;driveUi()}};m.start(1000);recd=me}catch(e){console.error(e)}}
+let armed=false,wrong=false,t0=0,base=0,stream=null,facing='environment',objUrl=null;
+let clip=null,recd=null,voff=0;
+// 把录像接到回放上；失败就只显示骨架
+async function attach(blob,off){const id=job,u=URL.createObjectURL(blob);if(objUrl)URL.revokeObjectURL(objUrl);objUrl=u;hasVid=false;
+ try{vid.srcObject=null;const w=ev('loadeddata',20000);vid.src=u;vid.load();await w;if(id!==job)return;if(!isFinite(vid.duration)){await go(1e7);if(id!==job)return;await go(0)}if(id!==job)return;
+  setPlay(false);hasVid=true;voff=off;await go(Math.max(0,cur-off)).catch(()=>{});if(id===job)draw()}catch(e){console.error(e);if(id===job)hasVid=false}}
+function record(st){recd=null;if(!window.MediaRecorder)return;const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!type)return;
+ try{const me={parts:[],keep:false},m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4e6});me.m=m;m.onstart=()=>{me.at=performance.now()};m.ondataavailable=e=>e.data.size&&me.parts.push(e.data);m.onstop=()=>{if(me.keep&&(recd===me||me.take)&&me.parts.length&&me.at){const old=clip;clip=new Blob(me.parts,{type:type.split(';')[0]});me.off=((me.at??0)-(me.t0??0))/1000-(me.trim||0);const now=clip;if(me.take){me.take.clip=clip;me.take.off=me.off;persist()}if(recd!==me)clip=old;else if(mode==='replay'){recd=null;attach(now,me.off)}driveUi()}};m.start(1000);recd=me}catch(e){console.error(e)}}
 let lock=null;async function awake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else{lock?.release();lock=null}}catch{}}
-function reset(){job++;if(recd){const m=recd.m;recd=null;if(m.state!=='inactive')m.stop()}clip=null;driveUi();setPlay(false);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.pause();vid.srcObject=null;vid.removeAttribute('src');vid.load();if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}hasVid=false;mirror=false;frames=[];cur=0;$('seek').disabled=false;$('flip').hidden=true;awake(false);say(null)}
-function showDemo(k='a'){reset();mode='demo';ar=1.33;slot=k;
+function reset(){job++;if(recd){const m=recd.m;recd=null;if(m.state!=='inactive')m.stop()}clip=null;voff=0;driveUi();setPlay(false);armed=wrong=false;vid.pause();vid.srcObject=null;vid.removeAttribute('src');vid.load();if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}hasVid=false;mirror=false;frames=[];cur=0;$('seek').disabled=false;$('flip').hidden=true;say(null)}
+function closeCam(){stream?.getTracks().forEach(t=>t.stop());stream=null;awake(false)}
+function exitCam(){closeCam();job++;const k=plan.demo?null:plan.a?'a':plan.b?'b':null;k?showTake(k):showDemo()}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream&&!armed){if(mode==='live')exitCam();else{closeCam();buttons()}}});
+function showDemo(k='a'){closeCam();reset();mode='demo';ar=1.33;slot=k;
  if(two()){plan={...fresh(),demo:true,step:'r'};for(const q of['a','b']){stepView=q==='a'?'side':ex().b[0];plan[q]={view:stepView,frames:demoFrames(),ar}}stepView=plan[k].view;frames=plan[k].frames}else{plan={...fresh(),demo:true};frames=demoFrames()}
  tag(()=>{const n=W(ex().n);return{front:L`示例动作：${n}（正面）`,back:L`示例动作：${n}（背面）`}[wantV()]||L`示例动作：${n}`});redo();cur=dur()*.5;seek(cur);setPlay(!matchMedia('(prefers-reduced-motion:reduce)').matches)}
 
 /* ---------- 双角度流程 ---------- */
 const needName=k=>k==='a'?W('侧面'):W(ex().b.length>1?(ex().b[0]==='back'?'背面或正面':'正面或背面'):VN[ex().b[0]]);
-function begin(){if(plan.demo||plan.step==='r'||!two())plan=fresh();if(two()){slot=plan.step;stepView=slot==='a'?'side':ex().b[0]}}
+// 未完成的双角度数据存在本机 IndexedDB，24 小时内可以接着拍
+let held=null;
+const idb=f=>new Promise((ok,no)=>{const q=indexedDB.open('fit-track',1);q.onupgradeneeded=()=>q.result.createObjectStore('s');q.onerror=()=>no(q.error);q.onsuccess=()=>{const d=q.result,t=d.transaction('s','readwrite'),g=f(t.objectStore('s'));t.oncomplete=()=>{d.close();ok(g.result)};t.onerror=t.onabort=()=>{d.close();no(t.error)}}});
+let chain=Promise.resolve();
+function persist(){if(plan.demo)return;const p=plan,x=$('ex').value,keep=(p.a||p.b)&&!p.saved,lite=t=>t&&{...t,clip:null};
+ chain=chain.then(async()=>{try{if(!keep)return await idb(s=>s.delete('plan'));const o={t:Date.now(),ex:x,a:p.a,b:p.b};
+  try{await idb(s=>s.put(o,'plan'))}catch{await idb(s=>s.put({...o,a:lite(p.a),b:lite(p.b)},'plan'))}}catch(e){console.error(e)}})}
+async function restore(){let o;try{o=await idb(s=>s.get('plan'))}catch{return}
+ if(!o||!EX[o.ex]?.b||!(o.a||o.b)||mode!=='demo'||held)return;if(Date.now()-o.t>864e5){idb(s=>s.delete('plan')).catch(()=>{});return}
+ $('ex').value=o.ex;syncEx();plan={...fresh(),a:o.a,b:o.b,step:!o.a?'a':!o.b?'b':'r'};const k=o.a?'a':'b';await showTake(k);
+ say(plan.step==='r'?L`已恢复之前两个角度的数据，综合报告还没有保存。`:L`已恢复之前拍好的${W(VN[plan[k].view])}（${T.reps.length} 次）。接下来拍${needName(plan.step)}，用同样的重量和次数。`,null,L`继续`,L`放弃，重新开始`,v=>{if(v){plan=fresh();persist();showDemo()}})}
+
+/* ---------- 语音 ---------- */
+const NTTS=!!window.Capacitor?.isNativePlatform?.(),synth=window.speechSynthesis;
+const hush=()=>{try{NTTS?window.Capacitor.nativePromise('TextToSpeech','stop',{}).catch(()=>{}):synth?.cancel()}catch{}};
+function speak(t){if($('voice').value!=='1')return;const l=lang==='en'?'en-US':'zh-CN';
+ try{if(NTTS){window.Capacitor.nativePromise('TextToSpeech','speak',{text:t,lang:l,rate:1.1,queueStrategy:0}).catch(()=>{});return}
+  if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=1.1;const v=synth.getVoices().find(v=>v.lang.replace('_','-')===l);if(v)u.voice=v;synth.speak(u)}catch(e){console.error(e)}}
+// 每次只说一个最重要的提醒
+function cue(){const n=T.reps.length,m=stat(T.reps.at(-1));if(m.min>goal()+3)return L`${n}，幅度不够`;if(m.kr!=null&&m.kr<KR)return L`${n}，膝盖往外打开`;if(m.tl!=null&&Math.abs(m.tl)>TL)return m.tl>0?L`${n}，左边低了`:L`${n}，右边低了`;return String(n)}
+
+function begin(){if(plan.demo&&held&&held.ex===$('ex').value&&two())plan=held.plan;else if(plan.demo||plan.step==='r'||!two()){plan=fresh();persist()}held=null;if(two()){slot=plan.step;stepView=slot==='a'?'side':ex().b[0]}}
 async function showTake(k){const tk=plan[k];if(!tk)return;if(plan.demo){showDemo(k);return}
- reset();const id=job;slot=k;stepView=tk.view;frames=tk.frames;ar=tk.ar;mirror=tk.mirror;clip=tk.clip;mode='replay';driveUi();tag(()=>W(VN[tk.view]));
- if(tk.vid){objUrl=URL.createObjectURL(tk.clip);vid.src=objUrl;try{const w=ev('loadeddata',20000);vid.load();await w;if(id!==job)return;hasVid=true}catch{if(id!==job)return}}
- redo();seek(0)}
+ reset();slot=k;stepView=tk.view;frames=tk.frames;ar=tk.ar;mirror=tk.mirror;clip=tk.clip;mode='replay';driveUi();tag(()=>W(VN[tk.view]));
+ redo();seek(0);if(tk.clip)await attach(tk.clip,tk.off||0)}
 // 一段拍完：先查方向，再查有没有完整动作，都通过才算完成这一步
-function finish(vidOk){
- if(!two()||!frames.length)return;const k=slot,det=seen(),ok=k==='a'?det==='side':ex().b.includes(det),tk={frames,ar,mirror,clip,vid:vidOk};if(recd)recd.take=tk;
+function finish(){
+ if(!two()||!frames.length)return;const k=slot,det=seen(),ok=k==='a'?det==='side':ex().b.includes(det),tk={frames,ar,mirror,clip,off:0};if(recd)recd.take=tk;
  const accept=()=>{
-  if(!T.reps.length){say(L`没有识别到完整的动作，这个角度要重拍。请看页面底部的拍摄建议。`,null,L`知道了`,null,()=>{});return}
-  tk.view=stepView=k==='a'?'side':ok?det:ex().b[0];plan[k]=tk;plan.saved=false;plan.step=!plan.a?'a':!plan.b?'b':'r';tag(()=>W(VN[tk.view]));redo();
-  if(plan.step==='r')say(L`两个角度都完成了，综合报告已经出来。`,null,L`看报告`,null,()=>$('report').scrollIntoView({behavior:'smooth'}));
-  else say(L`${W(VN[tk.view])}完成，共 ${T.reps.length} 次。接着把手机移到${needName(plan.step)}，用同样的重量和次数再拍一组。`,null,L`继续`,null,()=>{})};
- if(ok)accept();else say(L`这段看起来是从${W(VN[det])}拍的，这一步需要${needName(k)}。`,null,L`重拍`,L`角度没错，照样使用`,v=>{if(v)accept()})}
+  if(!T.reps.length){say(L`没有识别到完整的动作，这个角度要重拍。请看页面底部的拍摄建议。`,null,L`知道了`,null,()=>{if(stream)openCam()});return}
+  tk.view=stepView=k==='a'?'side':ok?det:ex().b[0];plan[k]=tk;plan.saved=false;plan.step=!plan.a?'a':!plan.b?'b':'r';persist();tag(()=>W(VN[tk.view]));redo();speak(plan.step==='r'?L`两个角度都完成了`:L`这个角度完成，接着拍${needName(plan.step)}`);
+  if(plan.step==='r')closeCam();if(plan.step==='r')say(L`两个角度都完成了，综合报告已经出来。`,null,L`看报告`,null,()=>$('report').scrollIntoView({behavior:'smooth'}));
+  else say(L`${W(VN[tk.view])}完成，共 ${T.reps.length} 次。接着把手机移到${needName(plan.step)}，用同样的重量和次数再拍一组。`,null,L`继续`,null,()=>{if(stream)openCam()})};
+ if(ok)accept();else{speak(L`方向不对，请重拍`);say(L`这段看起来是从${W(VN[det])}拍的，这一步需要${needName(k)}。`,null,L`重拍`,L`角度没错，照样使用`,v=>{if(v)accept();else if(stream)openCam()})}}
 function steps(){
  $('viewl').hidden=two();if(!two()){$('steps').innerHTML=`<p>${L`这个动作只需拍一个方向，建议从侧面拍。`}</p>`;return}
  const busy=mode==='live'||mode==='file',full=plan.a&&plan.b;
@@ -359,7 +392,7 @@ function steps(){
   return `<div class="st"><button class="go1 ${now?'on':''}" data-k="${k}" ${busy?'disabled':''}>${i+1}. ${tk?W(VN[tk.view]):needName(k)}<small>${busy&&slot===k?L`正在拍`:tk?(plan.demo?L`示例`:L`已完成`):plan.step===k?L`下一步`:L`待拍`}</small></button>${tk&&!plan.demo&&!busy?`<button class="re" data-r="${k}">${L`重拍`}</button>`:''}</div>`}).join('')+
  `<div class="st"><button class="go1" data-k="r" ${full&&!busy?'':'disabled'}>3. ${L`综合报告`}<small>${full?(plan.demo?L`示例`:L`已完成`):L`两个角度都拍完才有`}</small></button></div>`}
 $('steps').onclick=e=>{const b=e.target.closest('button');if(!b||mode==='live'||mode==='file')return;const{k,r}=b.dataset;
- if(r){plan[r]=null;plan.saved=false;plan.step=!plan.a?'a':'b';if(plan.a||plan.b)showTake(plan.a?'a':'b');else{reset();mode='idle';T=mk();tag(()=>'');paint()}return}
+ if(r){plan[r]=null;plan.saved=false;plan.step=!plan.a?'a':'b';persist();if(plan.a||plan.b)showTake(plan.a?'a':'b');else{reset();mode='idle';T=mk();tag(()=>'');paint()}return}
  if(k==='r')$('report').scrollIntoView({behavior:'smooth'});else if(plan[k])showTake(k);else{plan.step=k;steps();buttons()}};
 function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;T=mk();for(const f of frames)push(f);const m=T.reps.map(stat);[frames,T,ar,stepView]=o;return m}
 const mean=(m,k)=>{const a=m.map(x=>x[k]).filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
@@ -382,66 +415,95 @@ function report(){
  dl(plan.b.view,[[L`次数`,B.length],[L`平均左右高低差`,side(tl)],[L`平均身体左右偏移`,cm(mean(B,'sh'))],...(legs()?[[L`最小膝宽/踝宽`,kr.length?Math.min(...kr).toFixed(2):'–']]:[]),[L`平均移动距离`,cm(rb,0)]])+
  `</div><p class="small" style="margin-top:14px">${plan.demo?L`当前是示例数据。`:''}${L`两组是分开做的，所以只比较整组，不逐次对应。标红标准是初始值，不是教练标准。`}</p>`}
 
-$('demo').onclick=()=>showDemo();
+$('demo').onclick=()=>{if(!plan.demo&&(plan.a||plan.b)&&!plan.saved&&plan.step!=='r')held={plan,ex:$('ex').value};showDemo()};
 $('msgb').onclick=()=>{if(mode==='file'){job++;return}const f=act;say(null);if(f)f(0);else if(mode==='idle'){const k=plan.a?'a':plan.b?'b':null;k?showTake(k):showDemo()}};
 $('msgc').onclick=()=>{const f=act;say(null);f?.(1)};
 
-$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';stopCam(true);openCam()};
-$('cam').onclick=()=>mode==='live'?stopCam():openCam();
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';closeCam();openCam()};
+$('go').onclick=()=>armed?stopCam():arm();
+$('cam').onclick=()=>mode==='live'?(armed?stopCam():exitCam()):openCam();
+// 开始观测；还没做动作时会定期重来，不让等待时间越积越长
+function arm(again){wrong=false;if(recd){const m=recd.m;recd=null;if(m.state!=='inactive')m.stop()}
+ frames=[];T=mk();armed=true;record(stream);t0=performance.now();if(recd)recd.t0=t0;base=clock+50;tag(()=>L`正在观测：${W(ex().n)}`);if(!again)speak(L`看到你了，请直接开始做`);table();steps();buttons()}
+// 只留第一次动作前 1.5 秒到最后一次动作后 1 秒，走去按手机那段不算
+function trim(){if(!T.reps.length)return;const a=Math.max(0,T.s[T.reps[0].s].t-1.5),b=T.s[T.reps.at(-1).e].t+1;frames=frames.filter(f=>f.t>=a&&f.t<=b).map(f=>({...f,t:f.t-a}));if(recd)recd.trim=a}
 async function openCam(){
- begin();reset();const id=job;mode='idle';T=mk();paint();tag(()=>L`摄像头`);say(L`正在请求摄像头权限`,null);
- let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false})}
+ speak(' ');begin();reset();const id=job;mode='idle';T=mk();paint();tag(()=>L`摄像头`);say(L`正在请求摄像头权限`,null);
+ let st=stream?.getVideoTracks()[0]?.readyState==='live'?stream:null;if(!st)try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false})}
  catch(e){if(id===job)say(e.name==='NotFoundError'?L`这台设备没有找到摄像头。可以改用“上传视频”。`:L`这里用不了摄像头。请在系统设置里允许使用摄像头，或先拍好再“上传视频”。`,null,L`知道了`);return}
  if(id!==job){st.getTracks().forEach(t=>t.stop());return}
- stream=st;const fm=st.getVideoTracks()[0].getSettings().facingMode;mirror=fm!=='environment';
+ stream=st;awake(true);const fm=st.getVideoTracks()[0].getSettings().facingMode;mirror=fm!=='environment';
  vid.srcObject=st;await vid.play().catch(()=>{});
- try{await loadPose()}catch(e){console.error(e);if(id===job){reset();mode='idle';say(L`识别模型加载失败，请检查网络后重试。`,null,L`知道了`)}return}
+ try{await loadPose()}catch(e){console.error(e);if(id===job){reset();mode='idle';closeCam();say(L`识别模型加载失败，请检查网络后重试。`,null,L`知道了`)}return}
  if(id!==job)return;
- ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='live';frames=[];T=mk();steps();buttons();say(null);tag(()=>L`摄像头实时识别`);$('flip').hidden=false;awake(true);$('seek').disabled=true;pose.reset();
- record(stream);const t0=performance.now(),base=clock+1000;let n=0,rc=0;
+ ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='live';frames=[];T=mk();steps();buttons();say(null);tag(()=>L`镜头已连接：${W(ex().n)+(two()?' '+W(VN[stepView]):'')}`);$('seek').disabled=true;pose.reset();let seenAt=performance.now(),warnAt=0,okAt=0;const pre=[];
+ t0=performance.now();base=clock+1000;let n=0,rc=0;
  while(id===job&&mode==='live'){
-  const t=(performance.now()-t0)/1000;let f;try{f=await detect(t,base)}catch(e){console.error(e);say(L`识别中断了，请重新打开摄像头。`,null,L`知道了`);stopCam();return}
+  const was=armed,t=(performance.now()-t0)/1000;let f;try{f=await detect(t,base)}catch(e){console.error(e);if(armed)stopCam();closeCam();say(L`识别中断了，请重新打开摄像头。`,null,L`知道了`);return}
   if(id!==job||mode!=='live')return;
-  ar=vid.videoWidth/vid.videoHeight||ar;if(f)add(f);draw();readout();if(!f)$('tip').textContent=L`没看到人，请退后让全身入镜`;
-  if(++n%15===0)chart();if(T.reps.length!==rc){rc=T.reps.length;table()}
+  if(was!==armed){rc=0;seenAt=performance.now();continue}
+  ar=vid.videoWidth/vid.videoHeight||ar;
+  const now=performance.now();
+  if(!armed){
+   frames=f?[f]:[];T=mk();draw();readout();if(f)pre.push(f);else pre.length=0;if(pre.length>20)pre.shift();
+   const arms=!two()||ex().j==='sew',need=arms?'sew':'shka',has=d=>[...need].every(k=>f.p[d+k][2]>.5),ok=f&&(face()?LR.every(has):LR.some(has));
+   if(!ok)okAt=0;else okAt||=now;
+   const keep=frames;frames=pre;const v=pre.length>5?seen():null;frames=keep;
+   const bad=ok&&two()&&v&&!(slot==='a'?v==='side':ex().b.includes(v));if(bad)okAt=now;
+   if(!!bad!==wrong){wrong=!!bad;buttons()}
+   $('tip').textContent=!ok?L`镜头还看不清${arms?W('手臂和肩膀'):W('从肩膀到脚踝')}`:bad?L`现在看起来是${W(VN[v])}，这一步要拍${needName(slot)}`:L`看到你了，保持一下`;
+   if(ok&&!bad)seenAt=now;else if(now-seenAt>6000&&now-warnAt>12000){warnAt=now;speak($('tip').textContent)}
+   if(ok&&!bad&&pre.length>5&&now-okAt>1200){pre.length=0;arm()}}
+  else{
+   if(f)add(f);draw();readout();
+   if(f&&!T.reps.length)$('tip').textContent=L`看到你了，请直接开始做`;
+   if(f)seenAt=now;else{$('tip').textContent=L`没看到人，请退后让全身入镜`;if(now-seenAt>6000&&now-warnAt>12000&&T.reps.length<2){warnAt=now;speak(L`看不到你，请调整位置`)}}
+   if(++n%15===0)chart();if(T.reps.length!==rc){if(T.reps.length>rc)speak(cue());rc=T.reps.length;table()}
+   // 至少两次才自动结束；只有一次又停很久，多半是准备动作，重新等
+   const lim=+$('rest').value,idle=T.reps.length?t-T.s[T.reps.at(-1).e].t:t;
+   if(T.reps.length>=2){if(lim&&idle>(T.flex&&f?lim*2:lim)){stopCam();return}}
+   else if(idle>(T.reps.length?Math.max(lim*2,20):45)&&!T.flex&&lim){rc=0;arm(true)}}
   await new Promise(r=>requestAnimationFrame(r))}
 }
-function stopCam(drop){job++;if(recd&&recd.m.state!=='inactive'){recd.keep=true;recd.m.stop()}$('flip').hidden=true;awake(false);stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;hasVid=false;mode='replay';$('seek').disabled=false;tag(()=>L`刚才这组的回放`);cur=0;setPlay(false);redo();if(drop!==true)finish(false)}
+function stopCam(drop){job++;trim();if(recd&&recd.m.state!=='inactive'){recd.keep=true;recd.m.stop()}armed=wrong=false;vid.srcObject=null;hasVid=false;mode='replay';$('seek').disabled=false;tag(()=>L`刚才这组的回放`);cur=0;setPlay(false);redo();if(drop!==true){if(!two())speak(L`${T.reps.length} 次，结束`);finish()}}
 
 const ev=(n,ms=8000)=>new Promise((ok,no)=>{const c=()=>{clearTimeout(z);vid.removeEventListener(n,a);vid.removeEventListener('error',b)},a=()=>{c();ok()},b=()=>{c();no(Error('video'))},z=setTimeout(b,ms);vid.addEventListener(n,a);vid.addEventListener('error',b)});
 const go=async t=>{const w=ev('seeked');vid.currentTime=t;await w};
 $('file').onchange=async e=>{
  const file=e.target.files[0];e.target.value='';if(!file)return;
- begin();reset();const id=job;mode='idle';T=mk();paint();tag(()=>file.name);
+ closeCam();begin();reset();const id=job;mode='idle';T=mk();paint();tag(()=>file.name);
  try{say(L`正在打开视频`,null);objUrl=URL.createObjectURL(file);const w=ev('loadeddata',20000);vid.src=objUrl;vid.load();await w;if(!isFinite(vid.duration)){await go(1e7);await go(0)}}
  catch{if(id===job){reset();mode='idle';say(L`这个视频打不开。请换成 MP4（H.264）格式再试；iPhone 可在 设置 › 相机 › 格式 选“兼容性最佳”。`,null,L`知道了`)}return}
  try{await loadPose()}catch(x){console.error(x);if(id===job){reset();mode='idle';say(L`识别模型加载失败，请检查网络后重试。`,null,L`知道了`)}return}
  if(id!==job)return;
- say(null);clip=file;driveUi();ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='file';steps();pose.reset();$('play').disabled=true;$('seek').disabled=true;
+ say(null);clip=file;driveUi();ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='file';steps();pose.reset();$('seek').disabled=true;
  const D=vid.duration,base=clock+1000;let n=0,bad=false;$('msg').style.background='none';$('msg').style.placeContent='end center';
  try{for(let t=0;t<D;t+=1/20){await go(t);if(id!==job)break;const f=await detect(t,base);if(id!==job)break;if(f)add(f);cur=t;draw();readout();say(L`分析中 ${Math.round(t/D*100)}%`,t/D,L`到此为止`);if(++n%20===0)chart()}}
  catch(x){console.error(x);bad=true}
- $('play').disabled=$('seek').disabled=false;$('msg').style.background=$('msg').style.placeContent='';
+ $('seek').disabled=false;$('msg').style.background=$('msg').style.placeContent='';
  if(mode!=='file')return;
  say(null);mode='replay';driveUi();redo();tag(()=>file.name);
  if(!frames.length){say(bad?L`分析时出错了，请重试。`:L`视频里没有识别到人，请看页面底部的拍摄建议。`,null,L`知道了`);return}
- cur=0;seek(0);if(bad)$('tip').textContent=L`视频后段读取失败，只分析了前面部分。`;finish(true);
+ cur=0;seek(0);if(bad)$('tip').textContent=L`视频后段读取失败，只分析了前面部分。`;finish();
 };
 
 /* ---------- 设置、保存 ---------- */
 $('ex').onchange=()=>{mem.ex=$('ex').value;store();syncEx();if(mode==='demo'){showDemo();return}
- if(mode!=='live'&&mode!=='file'){if(!two()){stepView='side'}else{if(plan.b&&!ex().b.includes(plan.b.view))plan.b=null;plan.step=!plan.a?'a':!plan.b?'b':'r';plan.saved=false;if(plan[slot])stepView=plan[slot].view;else if(plan.a||plan.b){showTake(plan.a?'a':'b');return}}}
+ if(mode==='live'){if(two()){if(plan.b&&!ex().b.includes(plan.b.view))plan.b=null;plan.step=!plan.a?'a':!plan.b?'b':'r'}openCam();return}
+ if(mode!=='live'&&mode!=='file'){if(!two()){stepView='side'}else{if(plan.b&&!ex().b.includes(plan.b.view))plan.b=null;plan.step=!plan.a?'a':!plan.b?'b':'r';plan.saved=false;persist();if(plan[slot])stepView=plan[slot].view;else if(plan.a||plan.b){showTake(plan.a?'a':'b');return}}}
  redo()};
 $('view').onchange=()=>mode==='demo'?showDemo():redo();
 $('pt').onchange=$('side').onchange=redo;
 $('goal').onchange=()=>{const v=Math.max(20,Math.min(170,+$('goal').value||ex().goal));$('goal').value=v;mem.goal[$('ex').value]=v;store();paint()};
 $('ht').onchange=()=>{const v=Math.max(100,Math.min(230,+$('ht').value||170));$('ht').value=v;mem.ht=v;store();paint()};
+$('rest').onchange=()=>{mem.rest=$('rest').value;store()};
+$('voice').onchange=()=>{mem.voice=$('voice').value;store();if(mem.voice==='1')speak(L`语音已打开`);else hush()};
 $('model').onchange=()=>{mem.model=$('model').value;store()};
 const okay=t=>{$('ok').textContent=t;setTimeout(()=>$('ok').textContent='',4000)};
 function logs(){
  $('logs').innerHTML=mem.logs.map((l,i)=>{const d=new Date(l.t),day=d.toLocaleString(lang==='en'?'en-GB':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),v=(l.v?L`，平均 ${(+l.v).toFixed(2)} m/s`:'')+(l.tl!=null?L`，左右高低差平均 ${(+l.tl).toFixed(1)} cm`:'');return `<div class="log"><div><strong>${L`${W(EX[l.ex]?.n||'')} ${+l.n} 次${l.kg?` × ${+l.kg} kg`:''}`}</strong><div class="small">${day}${L`，平均最小角度 ${Math.round(+l.min)}°${v}`}</div></div><button data-i="${i}" aria-label="${L`删除这条记录`}">${L`删除`}</button></div>`}).join('')||`<p class="small">${L`分析完一组后点“保存这组”，记录会留在这个浏览器里。`}</p>`}
 $('logs').onclick=e=>{const i=e.target.dataset.i;if(i!=null){mem.logs.splice(i,1);store();logs()}};
-$('save').onclick=()=>{const m=T.reps.map(stat),d=two()?plan.sum:{n:m.length,min:mean(m,'min'),v:mean(m,'v')};mem.logs.unshift({t:Date.now(),ex:$('ex').value,kg:+$('kg').value||0,...d});mem.logs.length=Math.min(mem.logs.length,200);if(two())plan.saved=true;store();logs();table();okay(L`已保存`)};
+$('save').onclick=()=>{const m=T.reps.map(stat),d=two()?plan.sum:{n:m.length,min:mean(m,'min'),v:mean(m,'v')};mem.logs.unshift({t:Date.now(),ex:$('ex').value,kg:+$('kg').value||0,...d});mem.logs.length=Math.min(mem.logs.length,200);if(two()){plan.saved=true;persist()}store();logs();table();okay(L`已保存`)};
 $('csv').onclick=()=>{const C=cols(),t=[L`次数,最小角度(度)`,...C.map(c=>c[2].replace(',',L`，`))].join(',')+'\n'+T.reps.map((r,i)=>{const m=stat(r);return[i+1,m.min.toFixed(1),...C.map(c=>c[3](m))].join(',')}).join('\n');navigator.clipboard.writeText(t).then(()=>okay(L`已复制，可粘贴到 Excel`),()=>okay(L`浏览器不允许复制`))};
 
 /* ---------- Google Drive ---------- */
@@ -484,7 +546,7 @@ const pick=l=>{mem.lang=l;store();setLang(l)};
 $('lang').onclick=()=>pick(lang==='en'?'zh':'en');
 $('langs').onclick=e=>{const l=e.target.dataset.l;if(l){pick(l);$('langs').hidden=true;$('lang').focus()}};
 const ro=new ResizeObserver(()=>{if(T){draw();chart()}});ro.observe($('stage'));ro.observe($('chart'));
-logs();if('serviceWorker'in navigator&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});showDemo();setLang(lang);if(!mem.lang){$('langs').hidden=false;$('langs').querySelector(lang==='en'?'[data-l=en]':'[data-l=zh]').focus()}requestAnimationFrame(tick);
+logs();if('serviceWorker'in navigator&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});showDemo();setLang(lang);if(!mem.lang){$('langs').hidden=false;$('langs').querySelector(lang==='en'?'[data-l=en]':'[data-l=zh]').focus()}requestAnimationFrame(tick);restore();
 }
 </script>
 </body></html>
