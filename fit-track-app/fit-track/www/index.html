@@ -83,7 +83,7 @@ header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
 .set label{display:grid;gap:4px;font-size:14px;color:var(--soft)}.set select,.set input{width:100%;color:var(--ink);font-size:16px}
 </style>
 <section class="band ctl"><div class="play"><button id="play">播放</button><div><svg id="chart" aria-hidden="true"></svg><input id="seek" type="range" min="0" max="1000" value="0" aria-label="回放进度"></div></div>
-<div class="set"><label>动作<select id="ex"></select></label><label id="viewl">拍摄角度<select id="view"><option value="auto">自动判断</option><option value="side">侧面</option><option value="front">正面</option><option value="back">背面</option></select></label><label>追踪点<select id="pt"></select></label><label id="sidel">朝向镜头的一侧<select id="side"><option value="auto">自动</option><option value="l">左侧</option><option value="r">右侧</option></select></label><label>目标角度（°）<input id="goal" type="number" inputmode="numeric" min="20" max="170"></label><label>身高（cm）<input id="ht" type="number" inputmode="numeric" min="100" max="230"></label><label>识别模型<select id="model"><option value="1">精准</option><option value="0">快速（旧手机）</option></select></label><label>自动结束<select id="rest"><option value="1">离开动作位置后</option><option value="0">不自动，我自己按</option></select></label><label>语音报数<select id="voice"><option value="1">开</option><option value="0">关</option></select></label></div></section>
+<div class="set"><label>动作<select id="ex"></select></label><label id="viewl">拍摄角度<select id="view"><option value="auto">自动判断</option><option value="side">侧面</option><option value="front">正面</option><option value="back">背面</option></select></label><label>追踪点<select id="pt"></select></label><label id="sidel">朝向镜头的一侧<select id="side"><option value="auto">自动</option><option value="l">左侧</option><option value="r">右侧</option></select></label><label>行程标准<select id="rom"><option value="auto">以第一次为准</option><option value="full">一律要求全程</option></select></label><label id="goall">全程的角度（°）<input id="goal" type="number" inputmode="numeric" min="20" max="170"></label><label>身高（cm）<input id="ht" type="number" inputmode="numeric" min="100" max="230"></label><label>识别模型<select id="model"><option value="1">精准</option><option value="0">快速（旧手机）</option></select></label><label>自动结束<select id="rest"><option value="1">离开动作位置后</option><option value="0">不自动，我自己按</option></select></label><label>语音报数<select id="voice"><option value="1">开</option><option value="0">关</option></select></label></div></section>
 
 <style>
 #report{border-bottom:1px solid var(--line)}#report ul{margin:0 0 20px;padding:0;list-style:none;font-size:18px;line-height:1.5}#report li{padding:4px 0}#report li.go{font-weight:600}
@@ -117,6 +117,8 @@ const IDX={n:0,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27
 const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖'};
 // j: 测角三点; hi/lo: 伸直/弯曲判定; pull: 弯曲方向是发力; d: 示例姿势 [小腿,大腿,躯干,上臂,前臂] 与竖直方向夹角
 const EN={
+'行程标准':'Range standard','以第一次为准':'Based on first rep','一律要求全程':'Always full range','半程':'partial range','全程':'full range','行程':'Range','半程（{}°）':'Partial ({}°)','全程（{}°）':'Full ({}°)','{}，半程':'{}, partial range','{}，全程':'{}, full range','第一次是半程，之后以 {}° 为准':'Rep 1 was partial range. {}° is now the standard','第一次是全程，之后以全程为准':'Rep 1 was full range. Full range is now the standard','第 {} 次没有完全伸直':'Rep {} did not fully straighten',' 没伸直':' not straight',
+'第一次是半程，所以整组以半程（{}°）为准。':'Rep 1 was partial range, so the whole set is judged at {}°. ','第一次是全程，所以整组以全程（{}°）为准。':'Rep 1 was full range, so the whole set is judged at {}°. ','整组按半程（{}°）来看。':'This set was judged as partial range ({}°).','{} 次都和第一次的幅度一致。':'All {} reps matched the range of the first.','{} 次里有 {} 次幅度比标准短。':'Of {} reps, {} were shorter than the standard.','其中 {} 次没有完全伸直。':'{} of them did not fully straighten.','有 {} 次其实做到了全程。':'{} reps actually reached full range.',
 '停止':'Stop','取消':'Cancel','关闭摄像头':'Close camera','自动结束':'Ends by itself','离开动作位置后':'When I leave position','看起来你做完了，{} 秒后结束':'Looks like you are done. Ending in {} s','组内休息，最多再等 {} 秒':'Resting. Waiting up to {} s more','不自动，我自己按':'Never, I’ll tap Stop','角度没错，开始':'Angle is right, start','现在看起来是{}，这一步要拍{}':'This looks like the {}. This step needs: {}','镜头还看不清{}':'Can’t see your {} clearly yet','看到你了，请直接开始做':'I can see you. Start your set','看到你了，保持一下':'I can see you. Hold still','镜头已连接：{}':'Camera linked: {}','正在观测：{}':'Tracking: {}','手臂和肩膀':'arms and shoulders','从肩膀到脚踝':'body from shoulders to ankles',
 '语音报数':'Voice','开':'On','关':'Off','已恢复之前拍好的{}（{} 次）。接下来拍{}，用同样的重量和次数。':'Restored your {} set ({} reps). Next, film this angle with the same weight and reps: {}.','已恢复之前两个角度的数据，综合报告还没有保存。':'Restored both angles. The combined report has not been saved yet.','放弃，重新开始':'Discard and start over',
 '语音已打开':'Voice is on','开始':'Go','{}，幅度不够':'{}, go further','{}，膝盖往外打开':'{}, push your knees out','{}，左边低了':'{}, left side is low','{}，右边低了':'{}, right side is low','看不到你，请调整位置':'I can’t see you. Adjust your position','{} 次，结束':'{} reps. Done','方向不对，请重拍':'Wrong angle. Film it again','这个角度完成，接着拍{}':'This angle is done. Next: {}','两个角度都完成了':'Both angles are done',
@@ -127,7 +129,7 @@ const EN={
 '两组次数不同（{} 次和 {} 次），对照结果只能参考。':'The sets have different rep counts ({} and {}), so treat the comparison as a rough guide.','{} 次里有 {} 次没到目标角度 {}°。':'Of {} reps, {} missed the {}° target.','每一次都达到目标角度 {}°。':'Every rep reached the {}° target.','身体前后摆动平均 {} cm，偏大，可能在借力。':'Your body swung {} cm on average, which is a lot. You may be using momentum.','整组都偏向一边：{}。':'You leaned to one side throughout: {}.','有 {} 次左右高低差超过 {} cm。':'{} reps had a left-right tilt over {} cm.','有 {} 次膝盖向内收。':'Your knees caved in on {} reps.','最后一次发力速度比最快的一次慢 {}%。':'Your last rep was {}% slower than your fastest.','两组的移动距离相差 {}%，可能是累了，也可能是手机位置不同。':'Travel differed by {}% between the sets. You may have been tired, or the phone was placed differently.','左右平衡没有发现明显问题。':'No clear left-right problem was found.','还差{}。两个角度都拍完，才会出综合报告，也才能保存。':'Still needed: {}. The report and saving unlock once both angles are filmed.','两组是分开做的，所以只比较整组，不逐次对应。标红标准是初始值，不是教练标准。':'The two sets were done separately, so whole sets are compared, not single reps. The red limits are starting values, not coaching standards.','身体摆动超过 {} cm 标红。':'Body swing over {} cm is red. ','{}：{}':'{}: {}','，左右高低差平均 {} cm':', average tilt {} cm',
 '健身动作轨迹':'Lift Path','打开摄像头':'Open camera','上传视频':'Upload video','看示例':'See demo','分析画面':'Analysis view','人体骨架与运动轨迹':'Body skeleton and movement path',
 '红线':'Red','发力':'Lifting','蓝线':'Blue','还原':'Returning','切换镜头':'Flip camera','知道了':'OK','次':'reps','上一次最小角度':'Last rep min angle','水平偏移':'Sideways drift','发力速度':'Lifting speed',
-'播放':'Play','暂停':'Pause','结束':'Finish','结束这组':'Finish set','回放进度':'Playback position','动作':'Exercise','拍摄角度':'Camera angle','自动判断':'Detect automatically','侧面':'Side','正面':'Front','背面':'Back','追踪点':'Tracked point','朝向镜头的一侧':'Side facing camera','自动':'Automatic','左侧':'Left','右侧':'Right','目标角度（°）':'Target angle (°)','身高（cm）':'Height (cm)','识别模型':'Detection model','精准':'Accurate','快速（旧手机）':'Fast (older phones)',
+'播放':'Play','暂停':'Pause','结束':'Finish','结束这组':'Finish set','回放进度':'Playback position','动作':'Exercise','拍摄角度':'Camera angle','自动判断':'Detect automatically','侧面':'Side','正面':'Front','背面':'Back','追踪点':'Tracked point','朝向镜头的一侧':'Side facing camera','自动':'Automatic','左侧':'Left','右侧':'Right','目标角度（°）':'Target angle (°)','全程的角度（°）':'Full range angle (°)','身高（cm）':'Height (cm)','识别模型':'Detection model','精准':'Accurate','快速（旧手机）':'Fast (older phones)',
 '重量 kg':'Weight kg','保存这组':'Save set','复制数据（CSV）':'Copy data (CSV)','训练记录':'Training log','从哪边拍':'Where to film from','深蹲、硬拉、推举、弯举、引体向上要拍两个方向：先侧面，再正面或背面。两组用同样的重量和次数，中间休息够。':'Squats, deadlifts, presses, curls and pull-ups need two angles: side first, then front or back. Use the same weight and reps, and rest well between the sets.',
 '侧面：':'Side: ','看深度、杠铃前后轨迹、躯干前倾。角度最准，深蹲和硬拉优先用它。':'shows depth, forward and back bar path, and torso lean. Angles are most accurate here, so prefer it for squats and deadlifts.',
 '正面：':'Front: ','看左右高低、身体偏移、膝盖内扣。推举、引体向上、弯举也适合。':'shows left-right tilt, body shift and knees caving in. Also good for presses, pull-ups and curls.',
@@ -164,7 +166,7 @@ for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const
 let tagF=()=>'';const tag=f=>{tagF=f;$('tag').textContent=f()};
 function setLang(l){lang=l==='en'?'en':'zh';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=W('健身动作轨迹');for(const[set,z,raw]of still)set(lang==='zh'?raw:raw.replace(z,()=>W(z)));$('lang').textContent=lang==='en'?'华文':'English';fill();$('jname').textContent=W(ex().jn);if(T){buttons();tag(tagF);paint();report();logs()}}
 lang=mem.lang==='en'?'en':'zh';fill();
-$('ex').value=EX[mem.ex]?mem.ex:'squat';$('ht').value=mem.ht||170;$('model').value=mem.model??'1';$('voice').value=mem.voice??'1';$('rest').value=mem.rest==='0'?'0':'1';
+$('ex').value=EX[mem.ex]?mem.ex:'squat';$('ht').value=mem.ht||170;$('model').value=mem.model??'1';$('voice').value=mem.voice??'1';$('rom').value=mem.rom==='full'?'full':'auto';$('rest').value=mem.rest==='0'?'0':'1';
 const ex=()=>EX[$('ex').value],goal=()=>+$('goal').value||ex().goal;
 const syncEx=()=>{$('pt').value=ex().pt;$('goal').value=mem.goal[$('ex').value]||ex().goal;$('jname').textContent=W(ex().jn)};syncEx();
 const buttons=()=>{const live=mode==='live',done=two()&&plan.step==='r'&&!plan.demo,v=!two()?null:plan.demo||plan.step==='a'||done?'side':ex().b[0];
@@ -185,7 +187,7 @@ const face=()=>T.view!=='side',legs=()=>/dead|squat/.test($('ex').value);
 const fresh=()=>({demo:false,step:'a',a:null,b:null,saved:false});
 let plan=fresh(),stepView='side',slot='a';
 const two=()=>!!ex().b,wantV=()=>two()?stepView:$('view').value,VN={side:'侧面',front:'正面',back:'背面'};
-const mk=()=>({view:pickView(),side:pickSide(),s:[],reps:[],flex:false,bot:0,top:-1,lens:[]});
+const mk=()=>({view:pickView(),side:pickSide(),s:[],reps:[],flex:false,ph:0,st:-1,mx:0,mn:0,rm:0,lens:[]});
 function push(f){
  const e=ex(),g=k=>f.p[T.side+k],[a,b,c]=[...e.j].map(g),q=g($('pt').value);
  let raw,q2=q,ex2={};
@@ -197,19 +199,34 @@ function push(f){
   ex2={L,Q,tilt:L[1]-Q[1],hx:(P.lh[0]+P.rh[0])/2,kr:Math.min(P.lk[2],P.rk[2],P.la[2],P.ra[2])>.4?Math.abs(P.lk[0]-P.rk[0])/Math.max(.02,Math.abs(P.la[0]-P.ra[0])):null};
  }else{if(Math.min(a[2],b[2],c[2])<.4)return;raw=angle(a,b,c);const hp=g('h');ex2={hx:hp[2]>.4?hp[0]:null}}
  const S=T.s,pr=S.at(-1),v=pr&&f.t-pr.t<.5?pr.a+(raw-pr.a)*Math.min(1,(f.t-pr.t)*18):raw,i=S.length;
- S.push({t:f.t,a:v,x:q2[0],y:q2[1],...ex2});
+ const dp=face()?LR.map(d=>f.p[d+e.pt]):[g(e.pt)],sh=face()?LR.map(d=>f.p[d+'s']):[g('s')],hh=face()?LR.map(d=>f.p[d+'h']):[g('h')],av=(q,i)=>q.reduce((s,p)=>s+p[i],0)/q.length;
+ S.push({t:f.t,a:v,x:q2[0],y:q2[1],...ex2,py:av(dp,1),z:[...sh,...hh].every(p=>p[2]>.4)?Math.hypot(av(sh,0)-av(hh,0),av(sh,1)-av(hh,1)):null});
  const [s,h,k,n]=['s','h','k','a'].map(g);
  if(face()&&/bench|push/.test($('ex').value)){const l=f.p.ls,q=f.p.rs;T.lens.push([f.t,Math.hypot(l[0]-q[0],l[1]-q[1])*.779/.23])}
  else if(Math.min(s[2],h[2],k[2],n[2])>.5)T.lens.push([f.t,Math.hypot(s[0]-h[0],s[1]-h[1])+Math.hypot(h[0]-k[0],h[1]-k[1])+Math.hypot(k[0]-n[0],k[1]-n[1])]);
- const L=T.reps.at(-1);if(L?.open){if(v>S[i-1].a+.15)L.e=i;else L.open=false}
- if(v>=e.hi){
-  if(T.flex){T.flex=false;
-   let st=T.top<0?T.bot:T.top;if(T.top>=0){const min=L?L.e:0;while(st>min&&S[st-1].a>S[st].a+.15)st--}
-   if(S[i].t-S[st].t>.4)T.reps.push({s:st,b:T.bot,e:i,open:true,half:T.top<0});}
-  T.top=i;
- }else if(T.flex){if(v<S[T.bot].a)T.bot=i}
- else if(v<e.lo){T.flex=true;T.bot=i}
+ // 找来回：弯下去再伸回来算一次。第一次的幅度决定之后至少要多大才算数，所以半程也会计次
+ const A=k=>S[k].a,L=T.reps.at(-1),TURN=25;
+ if(L?.open){if(v>A(L.e)+.5&&f.t-S[L.e].t<.6)L.e=i;else if(f.t-S[L.e].t>.6||v<A(L.e)-8)L.open=false}
+ const need=T.reps.length?Math.max(25,.4*ampOf(T.reps[0])):35;
+ const add=()=>{let st=T.st>=0?T.st:T.mn;if(T.st>=0)for(let k=T.mn;k>T.st;k--)if(A(k)>=A(T.st)-6){st=k;break}
+  const amp=(T.st>=0?A(T.st):A(T.rm))-A(T.mn),seg=S.slice(st,T.rm+1),z=med(seg.map(q=>q.z).filter(Boolean)),ys=seg.map(q=>q.py),go=Math.max(...ys)-Math.min(...ys);
+  // 追踪的部位要真的上下移动，走路时关节也会弯，但不算
+  if(amp>=need&&S[T.rm].t-S[st].t>.4&&(!z||go>=.12*z))T.reps.push({s:st,b:T.mn,e:T.rm,open:true,half:T.st<0})};
+ const down=k=>{T.ph=2;T.st=k;T.mn=T.rm=i};
+ if(T.ph===0){if(v>A(T.mx))T.mx=i;if(v<A(T.mn))T.mn=i;if(A(T.mx)-v>=TURN)down(T.mx);else if(v-A(T.mn)>=TURN){T.ph=2;T.st=-1;T.rm=i}}
+ else if(T.ph===1){if(v>A(T.mx))T.mx=i;if(A(T.mx)-v>=TURN)down(T.mx)}
+ else{
+  if(v<A(T.mn))T.mn=T.rm=i;else if(v>A(T.rm))T.rm=i;
+  const rise=A(T.rm)-A(T.mn),drop=T.st>=0?A(T.st)-A(T.mn):0,back=A(T.rm)-v>=TURN;
+  if(T.st>=0?rise>=.75*drop:v>=e.hi-5&&rise>=need){add();T.ph=1;T.mx=i}
+  else if(back&&rise>=(T.st>=0?.5*drop:need)){add();down(T.rm)}}
+ T.flex=T.ph===2;
 }
+const ampOf=q=>Math.max(T.s[q.s].a,T.s[q.e].a)-T.s[q.b].a;
+// 这一组的标准：第一次弯到位又伸直是全程，否则以第一次的幅度为准
+function basis(){const q=T.reps[0],G=goal(),S=T.s,e=ex();if(!q)return{full:true,min:G,lim:G+3,top:e.hi-10};
+ const mn=S[q.b].a,tp=Math.max(S[q.s].a,S[q.e].a),full=$('rom').value==='full'||mn<=G+10&&tp>=e.hi-5;
+ return full?{full,min:G,lim:Math.max(G+3,$('rom').value==='full'?0:Math.min(mn+3,G+10)),top:e.hi-10}:{full,min:Math.round(mn),lim:mn+8,top:Math.min(tp-12,e.hi-10)}}
 function redo(){T=mk();for(const f of frames)push(f);paint()}
 const cmPer=()=>{const R0=T.reps,t0=R0.length?T.s[R0[0].s].t-1:0,t1=R0.length?T.s[R0.at(-1).e].t+.5:1e9,a=T.lens.filter(q=>q[0]>=t0&&q[0]<=t1).map(q=>q[1]).sort((x,y)=>x-y);if(a.length<10)return null;return(+$('ht').value||170)*.779/a[Math.floor(a.length*.9)]};
 function stat(r){const S=T.s,c=cmPer(),seg=S.slice(r.s,r.e+1),xs=seg.map(p=>p.x),ys=seg.map(p=>p.y),pull=ex().pull,
@@ -217,7 +234,8 @@ function stat(r){const S=T.s,c=cmPer(),seg=S.slice(r.s,r.e+1),xs=seg.map(p=>p.x)
  let tl=null,sh=null,kr=null;
  if(face()){const t0=seg[0].tilt,d=seg.map(p=>p.tilt-t0).reduce((m,v)=>Math.abs(v)>Math.abs(m)?v:m,0),hs=seg.map(p=>p.hx),ks=seg.map(p=>p.kr).filter(v=>v!=null).sort((x,y)=>x-y);tl=c&&d*c;sh=c&&(Math.max(...hs)-Math.min(...hs))*c;kr=legs()&&ks.length?ks[Math.floor(ks.length*.05)]:null}
  const hv=seg.map(p=>p.hx).filter(v=>v!=null),sw=!face()&&$('ex').value==='pull'&&c&&hv.length>seg.length/2?(Math.max(...hv)-Math.min(...hv))*c:null;
- return{tl,sh,kr,sw,min:S[r.b].a,rom:c&&(Math.max(...ys)-Math.min(...ys))*c,dr:c&&(Math.max(...xs)-Math.min(...xs))*c,up:r.half&&pull?0:up,dn:r.half&&!pull?0:dn,v:c&&up>0?rise*c/100/up:null}}
+ const bs=basis(),lowTop=!r.open&&S[r.e].a<bs.top;
+ return{bad:S[r.b].a>bs.lim?1:lowTop?2:0,tl,sh,kr,sw,min:S[r.b].a,rom:c&&(Math.max(...ys)-Math.min(...ys))*c,dr:c&&(Math.max(...xs)-Math.min(...xs))*c,up:r.half&&pull?0:up,dn:r.half&&!pull?0:dn,v:c&&up>0?rise*c/100/up:null}}
 const side=v=>v==null?'–':Math.abs(v)<.5?L`持平`:v>0?L`左低 ${v.toFixed(1)} cm`:L`右低 ${(-v).toFixed(1)} cm`,TL=4,KR=.85,SW=20;
 const fx=(v,d=0,u='')=>v==null||!isFinite(v)||v===0?'–':v.toFixed(d)+u;
 
@@ -251,7 +269,7 @@ function draw(){
  if(hasVid&&vid.readyState>1){cx.save();if(mirror){cx.translate(W,0);cx.scale(-1,1)}cx.drawImage(vid,ox,oy,z*ar,z);cx.restore();cx.fillStyle='#0003';cx.fillRect(ox,oy,z*ar,z)}
  else if(mode==='demo'){cx.fillStyle='#2a2223';const y=Y({pull:.985,push:.83,bench:.83}[$('ex').value]||.95);cx.fillRect(0,y,W,H-y);if($('ex').value=='pull'){cx.fillStyle='#8c8182';cx.fillRect(0,Y(.2)-3,W,6)}if($('ex').value=='bench'&&!face()){cx.fillStyle='#4a3f41';cx.fillRect(X(.28),Y(.625),z*.52,z*.035);cx.fillRect(X(.4),Y(.64),z*.03,z*.19)}}
  const S=T.s;let hiI=S.length-1;if(mode!=='live'){hiI=bis(S,cur)}
- let rs=0;for(const r of T.reps)if(r.e<=hiI||r.s<=hiI)rs=r.s;if(T.reps.length&&T.reps.at(-1).e<hiI&&T.top>=0&&T.flex&&mode==='live')rs=T.top;
+ let rs=0;for(const r of T.reps)if(r.e<=hiI||r.s<=hiI)rs=r.s;if(T.reps.length&&T.reps.at(-1).e<hiI&&T.st>=0&&T.flex&&mode==='live')rs=T.st;
  const pull=ex().pull;
  cx.lineCap=cx.lineJoin='round';
  for(let i=Math.max(1,hiI-3000);i<=hiI;i++){const p=S[i-1],q=S[i];if(q.t-p.t>.6)continue;const o=S[Math.max(0,i-4)],fl=q.a<o.a,go=pull?fl:!fl,hot=i>rs;cx.globalAlpha=hot?1:.28;cx.lineWidth=hot?4:2;cx.strokeStyle=go?'#ff5a4c':'#5aa9ff';cx.beginPath();for(const[u,v]of p.L?[[p.L,q.L],[p.Q,q.Q]]:[[[p.x,p.y],[q.x,q.y]]]){cx.moveTo(X(u[0]),Y(u[1]));cx.lineTo(X(v[0]),Y(v[1]))}cx.stroke()}
@@ -276,14 +294,14 @@ function readout(){
  const r=done.at(-1);if(!r){$('rmin').textContent=$('rdr').textContent=$('rv').textContent='–';$('tip').textContent=S.length?'':L`还没有识别到动作`;return}
  const m=stat(r);$('rmin').textContent=(F?L`约 `:'')+Math.round(m.min)+'°';$('rdr').textContent=F?side(m.tl):fx(m.dr,1,' cm');$('rv').textContent=F?(K?fx(m.kr,2):(m.sh==null?'–':m.sh.toFixed(1)+' cm')):fx(m.v,2,' m/s');
  const w=F?[m.kr!=null&&m.kr<KR&&L`膝盖向内收`,m.tl!=null&&Math.abs(m.tl)>TL&&side(m.tl)].filter(Boolean):[];if(w.length){$('tip').textContent=L`第 ${done.length} 次：${w.join(L`，`)}`;return}
- $('tip').textContent=m.min>goal()+3?L`第 ${done.length} 次幅度不够：离目标 ${goal()}° 还差 ${Math.round(m.min-goal())}°`:L`第 ${done.length} 次幅度达标`;
+ const bs=basis();$('tip').textContent=done.length===1&&live?(bs.full?L`第一次是全程，之后以全程为准`:L`第一次是半程，之后以 ${bs.min}° 为准`):m.bad===1?L`第 ${done.length} 次幅度不够：离目标 ${bs.min}° 还差 ${Math.round(m.min-bs.min)}°`:m.bad===2?L`第 ${done.length} 次没有完全伸直`:L`第 ${done.length} 次幅度达标`;
 }
 function chart(){
  const s=$('chart'),W=s.clientWidth,H=120,D=dur()||1,S=T.s,y=a=>8+(180-a)/160*(H-16),x=t=>t/D*W;if(!W)return;
  const st=Math.max(1,Math.floor(S.length/900));let d='',pt=-9;for(let i=0;i<S.length;i+=st){d+=(S[i].t-pt>.6+st/20?'M':'L')+x(S[i].t).toFixed(1)+' '+y(S[i].a).toFixed(1);pt=S[i].t}
  s.setAttribute('viewBox',`0 0 ${W} ${H}`);
  s.innerHTML=T.reps.map((r,i)=>`<rect x="${x(S[r.s].t)}" width="${Math.max(1,x(S[r.e].t)-x(S[r.s].t))}" height="${H}" fill="var(--line)" opacity=".55"/><text x="${x(S[r.s].t)+5}" y="${H-8}" font-size="13" fill="var(--soft)">${i+1}</text>`).join('')+
- `<line x2="${W}" y1="${y(goal())}" y2="${y(goal())}" stroke="var(--go)" stroke-dasharray="5 5"/><text x="${W-4}" y="${y(goal())-5}" text-anchor="end" font-size="13" fill="var(--go)">${L`目标 ${goal()}°`}</text><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line id="ph" y2="${H}" stroke="var(--red)" stroke-width="2"/>`;head()}
+ `<line x2="${W}" y1="${y(basis().min)}" y2="${y(basis().min)}" stroke="var(--go)" stroke-dasharray="5 5"/><text x="${W-4}" y="${y(basis().min)-5}" text-anchor="end" font-size="13" fill="var(--go)">${L`目标 ${basis().min}°`}</text><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line id="ph" y2="${H}" stroke="var(--red)" stroke-width="2"/>`;head()}
 function head(){const p=$('ph');if(p){const X=(mode==='live'?1:cur/(dur()||1))*$('chart').clientWidth;p.setAttribute('x1',X);p.setAttribute('x2',X)}$('seek').value=mode==='live'?1000:cur/(dur()||1)*1000}
 const N=(v,d)=>v==null?'':v.toFixed(d);
 const cols=()=>[[L`移动距离`,m=>fx(m.rom,0,' cm'),L`移动距离(cm)`,m=>N(m.rom,1)],
@@ -293,11 +311,11 @@ function mini(r){const g=T.s.slice(r.s,r.e+1),xs=g.map(p=>p.x),ys=g.map(p=>p.y),
  const pa=(i,j)=>T.s.slice(i,j+1).map((p,n)=>(n?'L':'M')+(28+sg*(p.x-a-w/2)*k).toFixed(1)+' '+(28+(p.y-b-h/2)*k).toFixed(1)).join('');
  const [c1,c2]=ex().pull?['--go','--back']:['--back','--go'];return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="${pa(r.s,r.b)}" fill="none" stroke="var(${c1})" stroke-width="2.5"/><path d="${pa(r.b,r.e)}" fill="none" stroke="var(${c2})" stroke-width="2.5"/></svg>`}
 function table(){
- const ms=T.reps.map(stat),okn=ms.filter(m=>m.min<=goal()+3).length;
+ const ms=T.reps.map(stat),okn=ms.filter(m=>!m.bad).length;
  const hs=ms.length?L`${W(ex().n)} ${ms.length} 次，${okn} 次达到目标幅度`:L`${W(ex().n)}：还没有完成的次数`;$('sum').textContent=two()?L`${W(VN[T.view])}：${hs}`:hs;
  const C=cols(),HD=[lang==='en'?'Rep':'次',L`轨迹`,L`最小角度`,...C.map(c=>c[0])];$('hd').innerHTML=HD.map(h=>`<th scope="col">${h}</th>`).join('');$('sidel').hidden=face();
- $('rows').innerHTML=ms.map((m,i)=>{const lo=m.min>goal()+3;return'<tr>'+[`<b class="n">${i+1}</b>`,`<div>${mini(T.reps[i])}</div>`,`<b class="n ${lo?'go':''}">${Math.round(m.min)}°</b>${lo?`<span class="go small">${L` 不够`}</span>`:''}`,...C.map(c=>`<b class="n ${c[4]?.(m)?'go':''}">${c[1](m)}</b>`)].map((c,k)=>`<td data-l="${HD[k]}">${c}</td>`).join('')+'</tr>'}).join('');
- $('cmnote').textContent=(mode==='demo'?L`当前是示例数据。`:'')+(ms.length&&!cmPer()?L`没有拍到全身，无法换算距离和速度。`:L`距离按身高 ${+$('ht').value||170} cm 推算。`)+(face()?L`左右指你自己的左右；高低差从每次起始姿势算起，超过 ${TL} cm 标红。`+(legs()?L`膝宽/踝宽低于 ${KR} 标红，表示膝盖向内收。`:''):'');
+ $('rows').innerHTML=ms.map((m,i)=>{const lo=m.bad;return'<tr>'+[`<b class="n">${i+1}</b>`,`<div>${mini(T.reps[i])}</div>`,`<b class="n ${lo?'go':''}">${Math.round(m.min)}°</b>${lo?`<span class="go small">${lo===2?L` 没伸直`:L` 不够`}</span>`:''}`,...C.map(c=>`<b class="n ${c[4]?.(m)?'go':''}">${c[1](m)}</b>`)].map((c,k)=>`<td data-l="${HD[k]}">${c}</td>`).join('')+'</tr>'}).join('');
+ $('cmnote').textContent=(mode==='demo'?L`当前是示例数据。`:'')+(ms.length&&!cmPer()?L`没有拍到全身，无法换算距离和速度。`:L`距离按身高 ${+$('ht').value||170} cm 推算。`)+(ms.length&&$('rom').value==='auto'?(basis().full?L`第一次是全程，所以整组以全程（${basis().min}°）为准。`:L`第一次是半程，所以整组以半程（${basis().min}°）为准。`):'')+(face()?L`左右指你自己的左右；高低差从每次起始姿势算起，超过 ${TL} cm 标红。`+(legs()?L`膝宽/踝宽低于 ${KR} 标红，表示膝盖向内收。`:''):'');
  $('csv').disabled=!ms.length;$('save').disabled=mode==='demo'||mode==='live'||(two()?!plan.a||!plan.b||plan.saved:!ms.length);if(ms.length&&T.view==='side'&&$('ex').value==='pull')$('cmnote').textContent+=L`身体摆动超过 ${SW} cm 标红。`}
 function paint(){draw();readout();chart();if(mode!=='live'&&mode!=='file')report();table();steps();buttons()}
 
@@ -370,7 +388,7 @@ function speak(t){if($('voice').value!=='1')return;const l=lang==='en'?'en-US':'
  try{if(NTTS){window.Capacitor.nativePromise('TextToSpeech','speak',{text:t,lang:l,rate:1.1,queueStrategy:0}).catch(()=>{});return}
   if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=1.1;const v=synth.getVoices().find(v=>v.lang.replace('_','-')===l);if(v)u.voice=v;synth.speak(u)}catch(e){console.error(e)}}
 // 每次只说一个最重要的提醒
-function cue(){const n=T.reps.length,m=stat(T.reps.at(-1));if(m.min>goal()+3)return L`${n}，幅度不够`;if(m.kr!=null&&m.kr<KR)return L`${n}，膝盖往外打开`;if(m.tl!=null&&Math.abs(m.tl)>TL)return m.tl>0?L`${n}，左边低了`:L`${n}，右边低了`;return String(n)}
+function cue(){const n=T.reps.length,m=stat(T.reps.at(-1));if(n===1&&$('rom').value==='auto')return basis().full?L`${n}，全程`:L`${n}，半程`;if(m.bad===1)return L`${n}，幅度不够`;if(m.kr!=null&&m.kr<KR)return L`${n}，膝盖往外打开`;if(m.tl!=null&&Math.abs(m.tl)>TL)return m.tl>0?L`${n}，左边低了`:L`${n}，右边低了`;return String(n)}
 
 function begin(){if(plan.demo&&held&&held.ex===$('ex').value&&two())plan=held.plan;else if(plan.demo||plan.step==='r'||!two()){plan=fresh();persist()}held=null;if(two()){slot=plan.step;stepView=slot==='a'?'side':ex().b[0]}}
 async function showTake(k){const tk=plan[k];if(!tk)return;if(plan.demo){showDemo(k);return}
@@ -394,15 +412,17 @@ function steps(){
 $('steps').onclick=e=>{const b=e.target.closest('button');if(!b||mode==='live'||mode==='file')return;const{k,r}=b.dataset;
  if(r){plan[r]=null;plan.saved=false;plan.step=!plan.a?'a':'b';persist();if(plan.a||plan.b)showTake(plan.a?'a':'b');else{reset();mode='idle';T=mk();tag(()=>'');paint()}return}
  if(k==='r')$('report').scrollIntoView({behavior:'smooth'});else if(plan[k])showTake(k);else{plan.step=k;steps();buttons()}};
-function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;T=mk();for(const f of frames)push(f);const m=T.reps.map(stat);[frames,T,ar,stepView]=o;return m}
+function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;T=mk();for(const f of frames)push(f);const m=T.reps.map(stat);m.bs=basis();[frames,T,ar,stepView]=o;return m}
 const mean=(m,k)=>{const a=m.map(x=>x[k]).filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
 function report(){
  const box=$('report');box.hidden=!two();if(!two())return;
  if(!plan.a||!plan.b){const k=!plan.a&&!plan.b?needName('a')+' + '+needName('b'):needName(plan.a?'b':'a');box.innerHTML=`<h2>${L`综合报告`}</h2><p>${L`还差${k}。两个角度都拍完，才会出综合报告，也才能保存。`}</p>`;return}
- const A=measure(plan.a),B=measure(plan.b),n=A.length,bad=A.filter(m=>m.min>goal()+3).length,isP=$('ex').value==='pull',sw=mean(A,'sw'),tl=mean(B,'tl'),over=B.filter(m=>Math.abs(m.tl)>TL).length,kn=B.filter(m=>m.kr!=null&&m.kr<KR).length,vs=A.map(m=>m.v).filter(Boolean),slow=vs.length>1?Math.round((1-vs.at(-1)/Math.max(...vs))*100):0,ra=mean(A,'rom'),rb=mean(B,'rom'),df=ra&&rb?Math.round(Math.abs(ra-rb)/Math.max(ra,rb)*100):0,F=[];
- plan.sum={n,min:mean(A,'min'),v:mean(A,'v'),tl:mean(B.map(m=>({x:m.tl==null?null:Math.abs(m.tl)})),'x')};
+ const A=measure(plan.a),B=measure(plan.b),n=A.length,bad=A.filter(m=>m.bad).length,b2=A.filter(m=>m.bad===2).length,bs=A.bs,deep=bs.full?0:A.filter(m=>m.min<=goal()+3).length,isP=$('ex').value==='pull',sw=mean(A,'sw'),tl=mean(B,'tl'),over=B.filter(m=>Math.abs(m.tl)>TL).length,kn=B.filter(m=>m.kr!=null&&m.kr<KR).length,vs=A.map(m=>m.v).filter(Boolean),slow=vs.length>1?Math.round((1-vs.at(-1)/Math.max(...vs))*100):0,ra=mean(A,'rom'),rb=mean(B,'rom'),df=ra&&rb?Math.round(Math.abs(ra-rb)/Math.max(ra,rb)*100):0,F=[];
+ plan.sum={n,half:!bs.full,min:mean(A,'min'),v:mean(A,'v'),tl:mean(B.map(m=>({x:m.tl==null?null:Math.abs(m.tl)})),'x')};
  if(n!==B.length)F.push([1,L`两组次数不同（${n} 次和 ${B.length} 次），对照结果只能参考。`]);
- F.push(bad?[1,L`${n} 次里有 ${bad} 次没到目标角度 ${goal()}°。`]:[0,L`每一次都达到目标角度 ${goal()}°。`]);
+ if(!bs.full)F.push([0,L`整组按半程（${bs.min}°）来看。`]);
+ F.push(bad?[1,L`${n} 次里有 ${bad} 次幅度比标准短。`+(b2?L`其中 ${b2} 次没有完全伸直。`:'')]:[0,bs.full?L`每一次都达到目标角度 ${bs.min}°。`:L`${n} 次都和第一次的幅度一致。`]);
+ if(deep)F.push([0,L`有 ${deep} 次其实做到了全程。`]);
  if(isP&&sw>SW)F.push([1,L`身体前后摆动平均 ${sw.toFixed(0)} cm，偏大，可能在借力。`]);
  if(Math.abs(tl)>TL)F.push([1,L`整组都偏向一边：${side(tl)}。`]);else if(over)F.push([1,L`有 ${over} 次左右高低差超过 ${TL} cm。`]);
  if(kn)F.push([1,L`有 ${kn} 次膝盖向内收。`]);
@@ -411,7 +431,7 @@ function report(){
  if(df>15)F.push([1,L`两组的移动距离相差 ${df}%，可能是累了，也可能是手机位置不同。`]);
  const cm=(v,d=1)=>v==null?'–':v.toFixed(d)+' cm',kr=B.map(m=>m.kr).filter(v=>v!=null),dl=(v,a)=>`<div><h3>${L`${W(VN[v])}看到的`}</h3><dl>${a.map(([t,x])=>`<div><dt>${t}</dt><dd><b class="n">${x}</b></dd></div>`).join('')}</dl></div>`;
  box.innerHTML=`<h2>${L`综合报告：${W(ex().n)}`}</h2><ul>${F.map(([b,t])=>`<li class="${b?'go':''}">${t}</li>`).join('')}</ul><div class="two">`+
- dl('side',[[L`次数`,n],[L`平均最小角度`,Math.round(plan.sum.min)+'°'],[L`达到目标`,L`${n-bad} / ${n} 次`],isP?[L`平均身体摆动`,cm(sw)]:[L`平均水平偏移`,cm(mean(A,'dr'))],[L`平均移动距离`,cm(ra,0)],[L`平均发力速度`,fx(plan.sum.v,2,' m/s')]])+
+ dl('side',[[L`次数`,n],[L`行程`,bs.full?L`全程（${bs.min}°）`:L`半程（${bs.min}°）`],[L`平均最小角度`,Math.round(plan.sum.min)+'°'],[L`达到目标`,L`${n-bad} / ${n} 次`],isP?[L`平均身体摆动`,cm(sw)]:[L`平均水平偏移`,cm(mean(A,'dr'))],[L`平均移动距离`,cm(ra,0)],[L`平均发力速度`,fx(plan.sum.v,2,' m/s')]])+
  dl(plan.b.view,[[L`次数`,B.length],[L`平均左右高低差`,side(tl)],[L`平均身体左右偏移`,cm(mean(B,'sh'))],...(legs()?[[L`最小膝宽/踝宽`,kr.length?Math.min(...kr).toFixed(2):'–']]:[]),[L`平均移动距离`,cm(rb,0)]])+
  `</div><p class="small" style="margin-top:14px">${plan.demo?L`当前是示例数据。`:''}${L`两组是分开做的，所以只比较整组，不逐次对应。标红标准是初始值，不是教练标准。`}</p>`}
 
@@ -526,14 +546,15 @@ $('view').onchange=()=>mode==='demo'?showDemo():redo();
 $('pt').onchange=$('side').onchange=redo;
 $('goal').onchange=()=>{const v=Math.max(20,Math.min(170,+$('goal').value||ex().goal));$('goal').value=v;mem.goal[$('ex').value]=v;store();paint()};
 $('ht').onchange=()=>{const v=Math.max(100,Math.min(230,+$('ht').value||170));$('ht').value=v;mem.ht=v;store();paint()};
+$('rom').onchange=()=>{mem.rom=$('rom').value;store();plan.saved=false;paint()};
 $('rest').onchange=()=>{mem.rest=$('rest').value;store()};
 $('voice').onchange=()=>{mem.voice=$('voice').value;store();if(mem.voice==='1')speak(L`语音已打开`);else hush()};
 $('model').onchange=()=>{mem.model=$('model').value;store()};
 const okay=t=>{$('ok').textContent=t;setTimeout(()=>$('ok').textContent='',4000)};
 function logs(){
- $('logs').innerHTML=mem.logs.map((l,i)=>{const d=new Date(l.t),day=d.toLocaleString(lang==='en'?'en-GB':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),v=(l.v?L`，平均 ${(+l.v).toFixed(2)} m/s`:'')+(l.tl!=null?L`，左右高低差平均 ${(+l.tl).toFixed(1)} cm`:'');return `<div class="log"><div><strong>${L`${W(EX[l.ex]?.n||'')} ${+l.n} 次${l.kg?` × ${+l.kg} kg`:''}`}</strong><div class="small">${day}${L`，平均最小角度 ${Math.round(+l.min)}°${v}`}</div></div><button data-i="${i}" aria-label="${L`删除这条记录`}">${L`删除`}</button></div>`}).join('')||`<p class="small">${L`分析完一组后点“保存这组”，记录会留在这个浏览器里。`}</p>`}
+ $('logs').innerHTML=mem.logs.map((l,i)=>{const d=new Date(l.t),day=d.toLocaleString(lang==='en'?'en-GB':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),v=(l.v?L`，平均 ${(+l.v).toFixed(2)} m/s`:'')+(l.tl!=null?L`，左右高低差平均 ${(+l.tl).toFixed(1)} cm`:'');return `<div class="log"><div><strong>${L`${W(EX[l.ex]?.n||'')} ${+l.n} 次${l.kg?` × ${+l.kg} kg`:''}`}${l.half?' · '+W('半程'):''}</strong><div class="small">${day}${L`，平均最小角度 ${Math.round(+l.min)}°${v}`}</div></div><button data-i="${i}" aria-label="${L`删除这条记录`}">${L`删除`}</button></div>`}).join('')||`<p class="small">${L`分析完一组后点“保存这组”，记录会留在这个浏览器里。`}</p>`}
 $('logs').onclick=e=>{const i=e.target.dataset.i;if(i!=null){mem.logs.splice(i,1);store();logs()}};
-$('save').onclick=()=>{const m=T.reps.map(stat),d=two()?plan.sum:{n:m.length,min:mean(m,'min'),v:mean(m,'v')};mem.logs.unshift({t:Date.now(),ex:$('ex').value,kg:+$('kg').value||0,...d});mem.logs.length=Math.min(mem.logs.length,200);if(two()){plan.saved=true;persist()}store();logs();table();okay(L`已保存`)};
+$('save').onclick=()=>{const m=T.reps.map(stat),d=two()?plan.sum:{n:m.length,half:!basis().full,min:mean(m,'min'),v:mean(m,'v')};mem.logs.unshift({t:Date.now(),ex:$('ex').value,kg:+$('kg').value||0,...d});mem.logs.length=Math.min(mem.logs.length,200);if(two()){plan.saved=true;persist()}store();logs();table();okay(L`已保存`)};
 $('csv').onclick=()=>{const C=cols(),t=[L`次数,最小角度(度)`,...C.map(c=>c[2].replace(',',L`，`))].join(',')+'\n'+T.reps.map((r,i)=>{const m=stat(r);return[i+1,m.min.toFixed(1),...C.map(c=>c[3](m))].join(',')}).join('\n');navigator.clipboard.writeText(t).then(()=>okay(L`已复制，可粘贴到 Excel`),()=>okay(L`浏览器不允许复制`))};
 
 /* ---------- Google Drive ---------- */
