@@ -83,7 +83,7 @@ header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
 .set label{display:grid;gap:4px;font-size:14px;color:var(--soft)}.set select,.set input{width:100%;color:var(--ink);font-size:16px}
 </style>
 <section class="band ctl"><div class="play"><button id="play">播放</button><div><svg id="chart" aria-hidden="true"></svg><input id="seek" type="range" min="0" max="1000" value="0" aria-label="回放进度"></div></div>
-<div class="set"><label>动作<select id="ex"></select></label><label id="viewl">拍摄角度<select id="view"><option value="auto">自动判断</option><option value="side">侧面</option><option value="front">正面</option><option value="back">背面</option></select></label><label>追踪点<select id="pt"></select></label><label id="sidel">朝向镜头的一侧<select id="side"><option value="auto">自动</option><option value="l">左侧</option><option value="r">右侧</option></select></label><label>目标角度（°）<input id="goal" type="number" inputmode="numeric" min="20" max="170"></label><label>身高（cm）<input id="ht" type="number" inputmode="numeric" min="100" max="230"></label><label>识别模型<select id="model"><option value="1">精准</option><option value="0">快速（旧手机）</option></select></label><label>自动结束<select id="rest"><option value="5">停下 5 秒后</option><option value="10">停下 10 秒后</option><option value="20">停下 20 秒后</option><option value="0">不自动，我自己按</option></select></label><label>语音报数<select id="voice"><option value="1">开</option><option value="0">关</option></select></label></div></section>
+<div class="set"><label>动作<select id="ex"></select></label><label id="viewl">拍摄角度<select id="view"><option value="auto">自动判断</option><option value="side">侧面</option><option value="front">正面</option><option value="back">背面</option></select></label><label>追踪点<select id="pt"></select></label><label id="sidel">朝向镜头的一侧<select id="side"><option value="auto">自动</option><option value="l">左侧</option><option value="r">右侧</option></select></label><label>目标角度（°）<input id="goal" type="number" inputmode="numeric" min="20" max="170"></label><label>身高（cm）<input id="ht" type="number" inputmode="numeric" min="100" max="230"></label><label>识别模型<select id="model"><option value="1">精准</option><option value="0">快速（旧手机）</option></select></label><label>自动结束<select id="rest"><option value="1">离开动作位置后</option><option value="0">不自动，我自己按</option></select></label><label>语音报数<select id="voice"><option value="1">开</option><option value="0">关</option></select></label></div></section>
 
 <style>
 #report{border-bottom:1px solid var(--line)}#report ul{margin:0 0 20px;padding:0;list-style:none;font-size:18px;line-height:1.5}#report li{padding:4px 0}#report li.go{font-weight:600}
@@ -117,7 +117,7 @@ const IDX={n:0,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27
 const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖'};
 // j: 测角三点; hi/lo: 伸直/弯曲判定; pull: 弯曲方向是发力; d: 示例姿势 [小腿,大腿,躯干,上臂,前臂] 与竖直方向夹角
 const EN={
-'停止':'Stop','取消':'Cancel','关闭摄像头':'Close camera','自动结束':'Ends by itself','停下 5 秒后':'After 5 s still','停下 10 秒后':'After 10 s still','停下 20 秒后':'After 20 s still','不自动，我自己按':'Never, I’ll tap Stop','角度没错，开始':'Angle is right, start','现在看起来是{}，这一步要拍{}':'This looks like the {}. This step needs: {}','镜头还看不清{}':'Can’t see your {} clearly yet','看到你了，请直接开始做':'I can see you. Start your set','看到你了，保持一下':'I can see you. Hold still','镜头已连接：{}':'Camera linked: {}','正在观测：{}':'Tracking: {}','手臂和肩膀':'arms and shoulders','从肩膀到脚踝':'body from shoulders to ankles',
+'停止':'Stop','取消':'Cancel','关闭摄像头':'Close camera','自动结束':'Ends by itself','离开动作位置后':'When I leave position','看起来你做完了，{} 秒后结束':'Looks like you are done. Ending in {} s','组内休息，最多再等 {} 秒':'Resting. Waiting up to {} s more','不自动，我自己按':'Never, I’ll tap Stop','角度没错，开始':'Angle is right, start','现在看起来是{}，这一步要拍{}':'This looks like the {}. This step needs: {}','镜头还看不清{}':'Can’t see your {} clearly yet','看到你了，请直接开始做':'I can see you. Start your set','看到你了，保持一下':'I can see you. Hold still','镜头已连接：{}':'Camera linked: {}','正在观测：{}':'Tracking: {}','手臂和肩膀':'arms and shoulders','从肩膀到脚踝':'body from shoulders to ankles',
 '语音报数':'Voice','开':'On','关':'Off','已恢复之前拍好的{}（{} 次）。接下来拍{}，用同样的重量和次数。':'Restored your {} set ({} reps). Next, film this angle with the same weight and reps: {}.','已恢复之前两个角度的数据，综合报告还没有保存。':'Restored both angles. The combined report has not been saved yet.','放弃，重新开始':'Discard and start over',
 '语音已打开':'Voice is on','开始':'Go','{}，幅度不够':'{}, go further','{}，膝盖往外打开':'{}, push your knees out','{}，左边低了':'{}, left side is low','{}，右边低了':'{}, right side is low','看不到你，请调整位置':'I can’t see you. Adjust your position','{} 次，结束':'{} reps. Done','方向不对，请重拍':'Wrong angle. Film it again','这个角度完成，接着拍{}':'This angle is done. Next: {}','两个角度都完成了':'Both angles are done',
 '拍侧面':'Film side','拍正面':'Film front','拍背面':'Film back','上传侧面视频':'Upload side video','上传正面视频':'Upload front video','上传背面视频':'Upload back video','开始新的一组':'Start a new set',
@@ -164,7 +164,7 @@ for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const
 let tagF=()=>'';const tag=f=>{tagF=f;$('tag').textContent=f()};
 function setLang(l){lang=l==='en'?'en':'zh';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=W('健身动作轨迹');for(const[set,z,raw]of still)set(lang==='zh'?raw:raw.replace(z,()=>W(z)));$('lang').textContent=lang==='en'?'华文':'English';fill();$('jname').textContent=W(ex().jn);if(T){buttons();tag(tagF);paint();report();logs()}}
 lang=mem.lang==='en'?'en':'zh';fill();
-$('ex').value=EX[mem.ex]?mem.ex:'squat';$('ht').value=mem.ht||170;$('model').value=mem.model??'1';$('voice').value=mem.voice??'1';$('rest').value=mem.rest??'10';
+$('ex').value=EX[mem.ex]?mem.ex:'squat';$('ht').value=mem.ht||170;$('model').value=mem.model??'1';$('voice').value=mem.voice??'1';$('rest').value=mem.rest==='0'?'0':'1';
 const ex=()=>EX[$('ex').value],goal=()=>+$('goal').value||ex().goal;
 const syncEx=()=>{$('pt').value=ex().pt;$('goal').value=mem.goal[$('ex').value]||ex().goal;$('jname').textContent=W(ex().jn)};syncEx();
 const buttons=()=>{const live=mode==='live',done=two()&&plan.step==='r'&&!plan.demo,v=!two()?null:plan.demo||plan.step==='a'||done?'side':ex().b[0];
@@ -420,11 +420,30 @@ $('msgb').onclick=()=>{if(mode==='file'){job++;return}const f=act;say(null);if(f
 $('msgc').onclick=()=>{const f=act;say(null);f?.(1)};
 
 $('flip').onclick=()=>{facing=facing==='user'?'environment':'user';closeCam();openCam()};
+/* ---------- 怎样算做完 ----------
+   离开动作位置（或走出画面）持续 3 秒：做完，结束。
+   还在动作位置：静止算组内休息，最多等 30 秒；还在动就不倒数，但 60 秒没有完整动作也会结束。 */
+const LEAVE=3,REST=30,CAP=60;
+let ref=null;
+const midOf=(f,k)=>{const ds=face()?LR:[T.side],a=ds.map(d=>f.p[d+k]);return a.every(q=>q[2]>.4)?[a.reduce((s,q)=>s+q[0],0)/a.length,a.reduce((s,q)=>s+q[1],0)/a.length]:null};
+const torso=f=>{const a=midOf(f,'s'),b=midOf(f,'h');return a&&b?Math.hypot(a[0]-b[0],a[1]-b[1]):null};
+// 已完成动作期间，身体在画面里的范围、大小，和手的高度
+function learn(){const a=T.s[T.reps[0].s].t,b=T.s[T.reps.at(-1).e].t,xs=[],ts=[],hs=[];for(const f of frames){if(f.t<a||f.t>b)continue;const h=midOf(f,'h'),z=torso(f),s=midOf(f,'s'),w=midOf(f,'w');if(h)xs.push(h[0]);if(z)ts.push(z);if(z&&s&&w)hs.push((w[1]-s[1])/z)}
+ ref=xs.length>5&&ts.length>5?{a:Math.min(...xs),b:Math.max(...xs),z:med(ts),hand:hs.length?med(hs):null}:null}
+function left(f){
+ if(!f)return true;const x=$('ex').value,s=midOf(f,'s'),h=midOf(f,'h'),w=midOf(f,'w'),z=torso(f);
+ if(x==='bench'||x==='push'){if(!f.w)return false;const m=k=>[0,1,2].map(i=>(f.w['l'+k][i]+f.w['r'+k][i])/2),S=m('s'),H=m('h'),l=Math.hypot(...S.map((v,i)=>v-H[i]));return(H[1]-S[1])/(l||1)>.75}
+ if(!ref)return false;const low=s&&w?(w[1]-s[1])/ref.z:null;
+ if(x==='pull')return low!=null&&low>.25;
+ const gone=!!(h&&(h[0]<ref.a-.6*ref.z||h[0]>ref.b+.6*ref.z)||z&&x!=='dead'&&z>ref.z*1.35);
+ if(x==='squat')return gone||(ref.hand!=null&&ref.hand<.4&&low!=null&&low>.65);
+ if(x==='press')return gone&&(low==null||low>.4);
+ return gone}
 $('go').onclick=()=>armed?stopCam():arm();
 $('cam').onclick=()=>mode==='live'?(armed?stopCam():exitCam()):openCam();
 // 开始观测；还没做动作时会定期重来，不让等待时间越积越长
 function arm(again){wrong=false;if(recd){const m=recd.m;recd=null;if(m.state!=='inactive')m.stop()}
- frames=[];T=mk();armed=true;record(stream);t0=performance.now();if(recd)recd.t0=t0;base=clock+50;tag(()=>L`正在观测：${W(ex().n)}`);if(!again)speak(L`看到你了，请直接开始做`);table();steps();buttons()}
+ frames=[];T=mk();ref=null;armed=true;record(stream);t0=performance.now();if(recd)recd.t0=t0;base=clock+50;tag(()=>L`正在观测：${W(ex().n)}`);if(!again)speak(L`看到你了，请直接开始做`);table();steps();buttons()}
 // 只留第一次动作前 1.5 秒到最后一次动作后 1 秒，走去按手机那段不算
 function trim(){if(!T.reps.length)return;const a=Math.max(0,T.s[T.reps[0].s].t-1.5),b=T.s[T.reps.at(-1).e].t+1;frames=frames.filter(f=>f.t>=a&&f.t<=b).map(f=>({...f,t:f.t-a}));if(recd)recd.trim=a}
 async function openCam(){
@@ -436,12 +455,12 @@ async function openCam(){
  vid.srcObject=st;await vid.play().catch(()=>{});
  try{await loadPose()}catch(e){console.error(e);if(id===job){reset();mode='idle';closeCam();say(L`识别模型加载失败，请检查网络后重试。`,null,L`知道了`)}return}
  if(id!==job)return;
- ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='live';frames=[];T=mk();steps();buttons();say(null);tag(()=>L`镜头已连接：${W(ex().n)+(two()?' '+W(VN[stepView]):'')}`);$('seek').disabled=true;pose.reset();let seenAt=performance.now(),warnAt=0,okAt=0;const pre=[];
+ ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='live';frames=[];T=mk();steps();buttons();say(null);tag(()=>L`镜头已连接：${W(ex().n)+(two()?' '+W(VN[stepView]):'')}`);$('seek').disabled=true;pose.reset();let seenAt=performance.now(),warnAt=0,okAt=0,away=0,prevT=0,active=0,solo=false;const pre=[];
  t0=performance.now();base=clock+1000;let n=0,rc=0;
  while(id===job&&mode==='live'){
   const was=armed,t=(performance.now()-t0)/1000;let f;try{f=await detect(t,base)}catch(e){console.error(e);if(armed)stopCam();closeCam();say(L`识别中断了，请重新打开摄像头。`,null,L`知道了`);return}
   if(id!==job||mode!=='live')return;
-  if(was!==armed){rc=0;seenAt=performance.now();continue}
+  if(was!==armed){rc=0;away=prevT=active=0;solo=false;seenAt=performance.now();continue}
   ar=vid.videoWidth/vid.videoHeight||ar;
   const now=performance.now();
   if(!armed){
@@ -458,11 +477,22 @@ async function openCam(){
    if(f)add(f);draw();readout();
    if(f&&!T.reps.length)$('tip').textContent=L`看到你了，请直接开始做`;
    if(f)seenAt=now;else{$('tip').textContent=L`没看到人，请退后让全身入镜`;if(now-seenAt>6000&&now-warnAt>12000&&T.reps.length<2){warnAt=now;speak(L`看不到你，请调整位置`)}}
-   if(++n%15===0)chart();if(T.reps.length!==rc){if(T.reps.length>rc)speak(cue());rc=T.reps.length;table()}
-   // 至少两次才自动结束；只有一次又停很久，多半是准备动作，重新等
-   const lim=+$('rest').value,idle=T.reps.length?t-T.s[T.reps.at(-1).e].t:t;
-   if(T.reps.length>=2){if(lim&&idle>(T.flex&&f?lim*2:lim)){stopCam();return}}
-   else if(idle>(T.reps.length?Math.max(lim*2,20):45)&&!T.flex&&lim){rc=0;arm(true)}}
+   if(++n%15===0)chart();if(T.reps.length!==rc){
+    // 先做了一次、离开过、又回来做：前面那次是准备动作，从这次重新数
+    if(solo&&T.reps.length===2){const c=T.s[T.reps[1].s].t-1.5;frames=frames.filter(f=>f.t>=c);solo=false;away=0;redo()}
+    if(T.reps.length>rc||rc===1)speak(cue());rc=T.reps.length;if(rc)learn();table()}
+   if($('rest').value==='1'){
+    const nr=T.reps.length,dt=Math.min(.5,t-prevT);prevT=t;
+    if(!nr){if(t>45&&!T.flex){rc=0;away=prevT=active=0;arm(true)}}
+    else{
+     const end=T.s[T.reps.at(-1).e].t,S=T.s;let lo=999,hi=0;for(let i=S.length-1;i>=0&&S[i].t>t-1.5;i--){lo=Math.min(lo,S[i].a);hi=Math.max(hi,S[i].a)}
+     active=Math.max(active,end,hi-lo>15?t:0);
+     away=left(f)?away+dt:Math.max(0,away-2*dt);
+     // 只做了一次就离开：可能是准备动作，也可能真的只做一次，所以不结束、也不丢掉
+     if(nr===1){if(away>=LEAVE)solo=true}
+     else if(away>=LEAVE||t-active>=REST||t-end>=CAP){stopCam();return}
+     else if(away>.4)$('tip').textContent=L`看起来你做完了，${Math.ceil(LEAVE-away)} 秒后结束`;
+     else if(t-active>4)$('tip').textContent=L`组内休息，最多再等 ${Math.ceil(Math.min(REST-(t-active),CAP-(t-end)))} 秒`}}}
   await new Promise(r=>requestAnimationFrame(r))}
 }
 function stopCam(drop){job++;trim();if(recd&&recd.m.state!=='inactive'){recd.keep=true;recd.m.stop()}armed=wrong=false;vid.srcObject=null;hasVid=false;mode='replay';$('seek').disabled=false;tag(()=>L`刚才这组的回放`);cur=0;setPlay(false);redo();if(drop!==true){if(!two())speak(L`${T.reps.length} 次，结束`);finish()}}
