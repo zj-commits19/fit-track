@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>健身动作轨迹</title>
+<meta name="claude:search" content="健身动作轨迹检测工具。打开摄像头或上传训练视频，从侧面、正面或背面自动识别人体关节，画出杠铃或身体的运动轨迹，统计次数、关节角度、幅度、偏移和速度。深蹲、硬拉、引体向上、推举、弯举要求拍两个方向，合成一份综合报告。支持深蹲、硬拉、卧推、推举、引体向上、俯卧撑、弯举。红色页头配黑色画面，又称杠铃轨迹追踪、bar path tracker、姿态识别计次器。">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#c8102e"><meta name="apple-mobile-web-app-title" content="动作轨迹">
+<style>
+@font-face{font-family:"Saira Condensed";font-weight:700;src:url(num.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#171314);--ink:light-dark(#191516,#f6f1f1);--soft:light-dark(#625a5b,#b9adae);--line:light-dark(#ddd6d6,#3d3334);--field:light-dark(#f5f0f0,#241d1e);--red:#c8102e;--go:light-dark(#c8102e,#ff6b5e);--back:light-dark(#1560b8,#6db3ff);--num:"Saira Condensed","Arial Narrow",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;overflow-x:clip}
+.band{padding:28px max(16px,calc((100% - 1200px)/2))}
+h1,h2,p{margin:0}h1{font-size:34px;line-height:1.1}h2{font-size:24px;line-height:1.2;margin-bottom:14px}
+button,select,input,.btn{font:inherit;color:inherit;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:8px 14px}
+button,.btn{cursor:pointer;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.btn:focus-within{outline:3px solid var(--back);outline-offset:2px}
+[hidden]{display:none!important}
+b.n{font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.go{color:var(--go)}.back{color:var(--back)}.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--red);color:#fff;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
+#flip{position:absolute;right:16px;top:12px;background:#000a;border-color:#fff8;color:#fff}
+.src{display:flex;flex-wrap:wrap;gap:8px}
+.src button,.src .btn{border-color:#fff;background:transparent}.src .main{background:#fff;color:#a50d26}
+.src input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;padding:0}
+</style>
+<header class="band"><h1>健身动作轨迹</h1>
+<div class="src"><button id="cam" class="main">打开摄像头</button><label class="btn"><span id="upt"></span><input id="file" type="file" accept="video/*"></label><button id="demo">看示例</button><button id="lang" aria-label="Language / 语言">English</button></div></header>
+<style>
+#langs{position:fixed;inset:0;z-index:9;background:var(--red);color:#fff;display:grid;place-content:center;justify-items:center;gap:20px;padding:24px;text-align:center}
+#langs h2{font-size:34px;margin:0}#langs div{display:grid;gap:12px;width:min(300px,80vw)}#langs button{background:#fff;color:#a50d26;border:0;min-height:60px;font-size:20px}
+</style>
+<div id="langs" role="dialog" aria-modal="true" aria-labelledby="langt" hidden><h2 id="langt">选择语言<br>Choose a language</h2><div><button data-l="zh">华文</button><button data-l="en">English</button></div></div>
+
+<style>
+#steps{background:var(--field);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:10px}
+#steps>p{grid-column:1/-1}.st{display:flex;align-items:stretch;gap:4px}.st button{min-height:52px}
+.st .go1{flex:1;display:grid;justify-items:start;align-content:center;text-align:left;line-height:1.3;padding:6px 12px}.st small{font-weight:400;font-size:13px;color:var(--soft)}
+.st .on{background:var(--red);border-color:var(--red);color:#fff}.st .on small{color:#fff}.st .go1:disabled{opacity:1;color:var(--soft);border-style:dashed}
+@media(max-width:600px){.st{flex-direction:column}.st .go1{padding:6px 8px;font-size:15px}.st .re{min-height:44px}}
+</style>
+<nav id="steps" class="band" aria-label="拍摄步骤"></nav>
+
+<style>
+.work{display:grid;grid-template-columns:minmax(0,1fr) 300px;background:#0c0a0a;color:#fff}
+.stage{position:relative;height:min(62vh,600px);min-height:340px}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage video{position:absolute;width:2px;height:2px;opacity:0;pointer-events:none}
+.tag{position:absolute;left:16px;top:12px;font-size:14px;background:#000a;padding:3px 10px;border-radius:4px}
+.key{position:absolute;left:16px;bottom:10px;font-size:14px;background:#000a;padding:3px 10px;border-radius:4px}
+.key i{font-style:normal}.key .g{color:#ff6b5e}.key .b{color:#6db3ff}
+.msg{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px;background:#0c0a0ae0}
+.msg p{max-width:26em}.msg progress{width:240px;accent-color:#ff6b5e}.msg button{color:#191516;background:#fff}
+.read{padding:20px 24px;display:flex;flex-direction:column;justify-content:space-between;gap:12px;border-left:1px solid #332c2d}
+.read .cnt b{font-size:128px;line-height:.85}.read dl{margin:0;display:grid;gap:8px}
+.read dl div{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid #332c2d;padding-top:8px}
+.read dt{font-size:15px;color:#c9bfc0}.read dd{margin:0}.read dd b{font-size:28px;line-height:1}
+#tip{min-height:3.2em;font-size:15px}
+@media(max-width:760px){.work{grid-template-columns:minmax(0,1fr)}.stage{height:56vh}.read{border:0;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 24px}.read .cnt b{font-size:88px}#tip{grid-column:1/-1;min-height:0}}
+</style>
+<section class="work" aria-label="分析画面">
+<div class="stage" id="stage"><canvas id="cv" role="img" aria-label="人体骨架与运动轨迹"></canvas><video id="vid" muted playsinline></video>
+<span class="tag" id="tag"></span><span class="key"><i class="g">红线</i> 发力　<i class="b">蓝线</i> 还原</span><button id="flip" hidden>切换镜头</button>
+<div class="msg" id="msg" hidden role="status"><p id="msgt"></p><progress id="prog" max="1"></progress><button id="msgb">知道了</button><button id="msgc" hidden></button></div></div>
+<div class="read"><div class="cnt"><b class="n" id="cnt">0</b> 次</div>
+<dl><div><dt id="jname"></dt><dd><b class="n" id="ang">–</b></dd></div><div><dt id="l1">上一次最小角度</dt><dd><b class="n" id="rmin">–</b></dd></div><div><dt id="l2">水平偏移</dt><dd><b class="n" id="rdr">–</b></dd></div><div><dt id="l3">发力速度</dt><dd><b class="n" id="rv">–</b></dd></div></dl>
+<p id="tip" aria-live="polite"></p></div></section>
+
+<style>
+.ctl{background:var(--field);display:grid;gap:16px;padding-block:18px}
+.play{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center}
+#play{min-width:84px}#chart{width:100%;height:120px;display:block;cursor:pointer;touch-action:pan-y}
+#seek{width:100%;padding:0;min-height:28px;accent-color:var(--red);border:0;background:none}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.set label{display:grid;gap:4px;font-size:14px;color:var(--soft)}.set select,.set input{width:100%;color:var(--ink);font-size:16px}
+</style>
+<section class="band ctl"><div class="play"><button id="play">播放</button><div><svg id="chart" aria-hidden="true"></svg><input id="seek" type="range" min="0" max="1000" value="0" aria-label="回放进度"></div></div>
+<div class="set"><label>动作<select id="ex"></select></label><label id="viewl">拍摄角度<select id="view"><option value="auto">自动判断</option><option value="side">侧面</option><option value="front">正面</option><option value="back">背面</option></select></label><label>追踪点<select id="pt"></select></label><label id="sidel">朝向镜头的一侧<select id="side"><option value="auto">自动</option><option value="l">左侧</option><option value="r">右侧</option></select></label><label>目标角度（°）<input id="goal" type="number" inputmode="numeric" min="20" max="170"></label><label>身高（cm）<input id="ht" type="number" inputmode="numeric" min="100" max="230"></label><label>识别模型<select id="model"><option value="1">精准</option><option value="0">快速（旧手机）</option></select></label></div></section>
+
+<style>
+#report{border-bottom:1px solid var(--line)}#report ul{margin:0 0 20px;padding:0;list-style:none;font-size:18px;line-height:1.5}#report li{padding:4px 0}#report li.go{font-weight:600}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}.two h3{margin:0 0 4px;font-size:17px}.two dl{margin:0}.two dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:6px 0}.two dt{color:var(--soft);font-size:15px}.two dd{margin:0}.two dd b{font-size:22px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr);gap:20px}}
+</style>
+<section class="band" id="report" hidden></section>
+
+<style>
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--line)}th{font-size:14px;color:var(--soft);font-weight:500}
+td b.n{font-size:22px}td svg{width:56px;height:56px;display:block}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:18px}.acts input{width:120px}
+.low{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;border-top:1px solid var(--line)}
+.low ul{margin:0;padding-left:1.2em}.low li{margin-bottom:8px}
+.log{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
+@media(max-width:760px){.low{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td::before{content:attr(data-l);display:block;color:var(--soft);font-size:13px}.stack td b.n{font-size:20px}.stack td svg{width:44px;height:44px}}
+</style>
+<section class="band"><h2 id="sum"></h2><table class="stack"><thead><tr id="hd"></tr></thead><tbody id="rows"></tbody></table>
+<p class="small" id="cmnote" style="margin-top:12px"></p>
+<div class="acts"><input id="kg" type="number" inputmode="decimal" min="0" step="0.5" placeholder="重量 kg" aria-label="重量 kg"><button id="save">保存这组</button><button id="csv">复制数据（CSV）</button><button id="drive">保存视频到 Google Drive</button><button id="unlink" hidden>断开 Google Drive</button><a id="dlink" target="_blank" rel="noopener" hidden>在 Drive 里打开</a><span class="small" id="ok" role="status"></span></div></section>
+<section class="band low"><div><h2>训练记录</h2><div id="logs"></div></div>
+<div><h2>从哪边拍</h2><ul><li>深蹲、硬拉、推举、弯举、引体向上要拍两个方向：先侧面，再正面或背面。两组用同样的重量和次数，中间休息够。</li><li><strong>侧面：</strong>看深度、杠铃前后轨迹、躯干前倾。角度最准，深蹲和硬拉优先用它。</li><li><strong>正面：</strong>看左右高低、身体偏移、膝盖内扣。推举、引体向上、弯举也适合。</li><li><strong>背面：</strong>和正面看的一样，适合正面被杠铃或架子挡住时。弯举不适合，手会被身体挡住。</li><li>正对或正侧着拍，不要斜 45°。手机与髋部同高，固定不动，全身入镜，画面里只有你一个人。</li><li>正面和背面的关节角度靠模型估计前后深度，误差比侧面大。距离和速度由身高推算，适合自己前后对比。</li></ul><p class="small">视频只在你的设备里分析。只有你点“保存视频到 Google Drive”时，视频才会离开这台设备。</p></div></section>
+
+<script src="config.js"></script>
+<script src="pose/pose.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),R=Math.PI/180;
+const IDX={n:0,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27,ra:28};
+const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖'};
+// j: 测角三点; hi/lo: 伸直/弯曲判定; pull: 弯曲方向是发力; d: 示例姿势 [小腿,大腿,躯干,上臂,前臂] 与竖直方向夹角
+const EN={
+'拍侧面':'Film side','拍正面':'Film front','拍背面':'Film back','上传侧面视频':'Upload side video','上传正面视频':'Upload front video','上传背面视频':'Upload back video','开始新的一组':'Start a new set',
+'正面或背面':'Front or back','背面或正面':'Back or front','综合报告':'Combined report','待拍':'To film','正在拍':'Filming','下一步':'Next','{} 次':'{} reps','重拍':'Redo','已完成':'Ready','两个角度都拍完才有':'Needs both angles','示例':'Demo','这个动作只需拍一个方向，建议从侧面拍。':'This exercise needs one angle only. The side is best.','拍摄步骤':'Filming steps',
+'没有识别到完整的动作，这个角度要重拍。请看页面底部的拍摄建议。':'No complete rep was detected, so film this angle again. See the filming tips at the bottom of the page.','这段看起来是从{}拍的，这一步需要{}。':'This looks filmed from the {}. This step needs: {}.','角度没错，照样使用':'The angle is right, use it','{}完成，共 {} 次。接着把手机移到{}，用同样的重量和次数再拍一组。':'{} done, {} reps. Now move the phone ({}) and film another set with the same weight and reps.','继续':'Continue','两个角度都完成了，综合报告已经出来。':'Both angles are done. Your combined report is ready.','看报告':'See report',
+'综合报告：{}':'Combined report: {}','{}看到的':'Seen from: {}','次数':'Reps','平均最小角度':'Average min angle','达到目标':'Reached target','{} / {} 次':'{} of {}','平均水平偏移':'Average sideways drift','平均身体摆动':'Average body swing','平均发力速度':'Average lifting speed','平均移动距离':'Average travel','平均左右高低差':'Average left-right tilt','平均身体左右偏移':'Average body shift','最小膝宽/踝宽':'Lowest knee/ankle width','身体摆动':'Body swing','身体摆动(cm)':'Body swing (cm)',
+'两组次数不同（{} 次和 {} 次），对照结果只能参考。':'The sets have different rep counts ({} and {}), so treat the comparison as a rough guide.','{} 次里有 {} 次没到目标角度 {}°。':'Of {} reps, {} missed the {}° target.','每一次都达到目标角度 {}°。':'Every rep reached the {}° target.','身体前后摆动平均 {} cm，偏大，可能在借力。':'Your body swung {} cm on average, which is a lot. You may be using momentum.','整组都偏向一边：{}。':'You leaned to one side throughout: {}.','有 {} 次左右高低差超过 {} cm。':'{} reps had a left-right tilt over {} cm.','有 {} 次膝盖向内收。':'Your knees caved in on {} reps.','最后一次发力速度比最快的一次慢 {}%。':'Your last rep was {}% slower than your fastest.','两组的移动距离相差 {}%，可能是累了，也可能是手机位置不同。':'Travel differed by {}% between the sets. You may have been tired, or the phone was placed differently.','左右平衡没有发现明显问题。':'No clear left-right problem was found.','还差{}。两个角度都拍完，才会出综合报告，也才能保存。':'Still needed: {}. The report and saving unlock once both angles are filmed.','两组是分开做的，所以只比较整组，不逐次对应。标红标准是初始值，不是教练标准。':'The two sets were done separately, so whole sets are compared, not single reps. The red limits are starting values, not coaching standards.','身体摆动超过 {} cm 标红。':'Body swing over {} cm is red. ','{}：{}':'{}: {}','，左右高低差平均 {} cm':', average tilt {} cm',
+'健身动作轨迹':'Lift Path','打开摄像头':'Open camera','上传视频':'Upload video','看示例':'See demo','分析画面':'Analysis view','人体骨架与运动轨迹':'Body skeleton and movement path',
+'红线':'Red','发力':'Lifting','蓝线':'Blue','还原':'Returning','切换镜头':'Flip camera','知道了':'OK','次':'reps','上一次最小角度':'Last rep min angle','水平偏移':'Sideways drift','发力速度':'Lifting speed',
+'播放':'Play','暂停':'Pause','结束':'Finish','结束这组':'Finish set','回放进度':'Playback position','动作':'Exercise','拍摄角度':'Camera angle','自动判断':'Detect automatically','侧面':'Side','正面':'Front','背面':'Back','追踪点':'Tracked point','朝向镜头的一侧':'Side facing camera','自动':'Automatic','左侧':'Left','右侧':'Right','目标角度（°）':'Target angle (°)','身高（cm）':'Height (cm)','识别模型':'Detection model','精准':'Accurate','快速（旧手机）':'Fast (older phones)',
+'重量 kg':'Weight kg','保存这组':'Save set','复制数据（CSV）':'Copy data (CSV)','训练记录':'Training log','从哪边拍':'Where to film from','深蹲、硬拉、推举、弯举、引体向上要拍两个方向：先侧面，再正面或背面。两组用同样的重量和次数，中间休息够。':'Squats, deadlifts, presses, curls and pull-ups need two angles: side first, then front or back. Use the same weight and reps, and rest well between the sets.',
+'侧面：':'Side: ','看深度、杠铃前后轨迹、躯干前倾。角度最准，深蹲和硬拉优先用它。':'shows depth, forward and back bar path, and torso lean. Angles are most accurate here, so prefer it for squats and deadlifts.',
+'正面：':'Front: ','看左右高低、身体偏移、膝盖内扣。推举、引体向上、弯举也适合。':'shows left-right tilt, body shift and knees caving in. Also good for presses, pull-ups and curls.',
+'背面：':'Back: ','和正面看的一样，适合正面被杠铃或架子挡住时。弯举不适合，手会被身体挡住。':'shows the same as the front, for when the bar or rack blocks the front view. Not for curls, because your body hides your hands.',
+'正对或正侧着拍，不要斜 45°。手机与髋部同高，固定不动，全身入镜，画面里只有你一个人。':'Film straight on or straight from the side, not at 45°. Keep the phone still at hip height, with your whole body in frame and nobody else.',
+'正面和背面的关节角度靠模型估计前后深度，误差比侧面大。距离和速度由身高推算，适合自己前后对比。':'From the front or back, joint angles rely on estimated depth and are less accurate than from the side. Distance and speed are worked out from your height, so use them to compare your own sets.',
+'视频只在你的设备里分析。只有你点“保存视频到 Google Drive”时，视频才会离开这台设备。':'Videos are analysed on your device. A video leaves it only when you tap “Save video to Google Drive”.','视频只在你的浏览器里分析，不会上传。':'Videos are analysed in your browser and are never uploaded.',
+'手腕（杠铃）':'Wrist (bar)','肩膀':'Shoulder','手肘':'Elbow','髋部':'Hip','膝盖':'Knee','深蹲':'Squat','硬拉':'Deadlift','卧推':'Bench press','站姿推举':'Overhead press','引体向上':'Pull-up','俯卧撑':'Push-up','二头弯举':'Biceps curl','膝关节角度':'Knee angle','髋关节角度':'Hip angle','肘关节角度':'Elbow angle',
+'持平':'Level','左低 {} cm':'Left low {} cm','右低 {} cm':'Right low {} cm','左':'L','右':'R','约 ':'~','左右高低差':'Left-right tilt','膝宽/踝宽':'Knee/ankle width','身体左右偏移':'Body shift','还没有识别到动作':'No reps detected yet','膝盖向内收':'knees caving in',
+'第 {} 次：{}':'Rep {}: {}','，':', ','第 {} 次幅度不够：离目标 {}° 还差 {}°':'Rep {} was short: {}° target missed by {}°','第 {} 次幅度达标':'Rep {} reached the target','目标 {}°':'Target {}°',
+'移动距离':'Travel','移动距离(cm)':'Travel (cm)','高低差(cm，正数=左低)':'Tilt (cm; positive = left low)','身体偏移':'Body shift','身体偏移(cm)':'Body shift (cm)','水平偏移(cm)':'Sideways drift (cm)',' 秒':' s','发力(秒)':'Lifting (s)','还原(秒)':'Returning (s)','发力速度(m/s)':'Lifting speed (m/s)',
+'{} {} 次，{} 次达到目标幅度':'{}: {} reps, {} reached the target','{}：还没有完成的次数':'{}: no completed reps yet','轨迹':'Path','最小角度':'Min angle',' 不够':' short','当前是示例数据。':'This is demo data. ','没有拍到全身，无法换算距离和速度。':'Your whole body was not in frame, so distance and speed are unavailable. ','距离按身高 {} cm 推算。':'Distances assume a height of {} cm. ','左右指你自己的左右；高低差从每次起始姿势算起，超过 {} cm 标红。':'Left and right are your own. Tilt is measured from the start of each rep; over {} cm is red. ','膝宽/踝宽低于 {} 标红，表示膝盖向内收。':'Knee/ankle width below {} is red and means the knees caved in.',
+'正在加载识别模型（只需一次）':'Loading the detection model (first time only)','正在启动识别':'Starting detection','示例动作：{}':'Demo: {}','示例动作：{}（正面）':'Demo: {} (front)','示例动作：{}（背面）':'Demo: {} (back)','摄像头':'Camera','正在请求摄像头权限':'Asking for camera access','这台设备没有找到摄像头。可以改用“上传视频”。':'No camera was found on this device. Use “Upload video” instead.','这里用不了摄像头。请在系统设置里允许使用摄像头，或先拍好再“上传视频”。':'The camera is not available. Allow camera access in system settings, or film first and use “Upload video”.','这里用不了摄像头。Claude 手机 App 不支持，请在浏览器打开并允许权限，或先拍好再“上传视频”。':'The camera is not available here. The Claude mobile app does not support it. Open this page in a browser and allow access, or film first and use “Upload video”.',
+'识别模型加载失败，请检查网络后重试。':'The detection model did not load. Check your connection and try again.','摄像头实时识别':'Live camera','识别中断了，请重新打开摄像头。':'Detection stopped. Open the camera again.','没看到人，请退后让全身入镜':'Nobody in view. Step back so your whole body is in frame','刚才这组的回放':'Replay of your last set','正在打开视频':'Opening video','这个视频打不开。请换成 MP4（H.264）格式再试；iPhone 可在 设置 › 相机 › 格式 选“兼容性最佳”。':'This video cannot be opened. Try an MP4 (H.264) file. On iPhone, choose Settings › Camera › Formats › Most Compatible.','分析中 {}%':'Analysing {}%','到此为止':'Stop here','分析时出错了，请重试。':'Something went wrong during analysis. Try again.','视频里没有识别到人，请看页面底部的拍摄建议。':'Nobody was detected in the video. See the filming tips at the bottom of the page.','视频后段读取失败，只分析了前面部分。':'The end of the video could not be read. Only the first part was analysed.',
+'{} {} 次{}':'{} × {} reps{}','，平均最小角度 {}°{}':', average min angle {}°{}','，平均 {} m/s':', average {} m/s','删除这条记录':'Delete this set','删除':'Delete','分析完一组后点“保存这组”，记录会留在这个浏览器里。':'After a set, tap “Save set”. The log stays on this device.','已保存':'Saved','次数,最小角度(度)':'Rep,Min angle (deg)','已复制，可粘贴到 Excel':'Copied. Paste it into Excel','浏览器不允许复制':'The browser blocked copying',
+'保存视频到 Google Drive':'Save video to Google Drive','断开 Google Drive':'Disconnect Google Drive','在 Drive 里打开':'Open in Drive','正在准备视频':'Preparing video','请在分享菜单里选 Drive（云端硬盘）':'Choose Drive in the share menu','视频已下载，请把它拖进 drive.google.com':'Video downloaded. Drag it into drive.google.com','正在上传到 Google Drive {}%':'Uploading to Google Drive {}%','已存到 Google Drive 的“{}”文件夹':'Saved to the “{}” folder in Google Drive','没有完成 Google 授权，视频没有上传':'Google sign-in was not completed. The video was not uploaded','上传失败，视频还在这里，请再试一次':'Upload failed. The video is still here, so try again','连接 Google 失败，请检查网络':'Could not reach Google. Check your connection','保存失败，请再试一次':'Could not save. Try again','已断开':'Disconnected'};
+let lang='zh';const miss=new Set(),W=z=>{if(lang==='zh'||!z)return z;if(!EN[z]&&/[一-龥]/.test(z))miss.add(z);return EN[z]??z};
+// L`第 ${n} 次`：按当前语言取整句，缺译文时显示华文
+const L=(p,...a)=>{let i=0;return W(p.join('{}')).replace(/\{\}/g,()=>a[i++]??'')};
+const EX={
+ squat:{n:'深蹲',b:['front','back'],j:'hka',jn:'膝关节角度',hi:155,lo:118,goal:95,pt:'s',d:[[3,-3,3,205,20],[33,-62,27,215,30]]},
+ dead:{n:'硬拉',b:['front','back'],j:'shk',jn:'髋关节角度',hi:155,lo:115,goal:90,pt:'w',d:[[3,-3,0,176,176],[15,-50,62,188,188]]},
+ bench:{n:'卧推',j:'sew',jn:'肘关节角度',hi:150,lo:105,goal:90,pt:'w',line:1,d:[[5,-84,-90,2,0],[5,-84,-90,112,6]]},
+ press:{n:'站姿推举',b:['front','back'],j:'sew',jn:'肘关节角度',hi:150,lo:100,goal:75,pt:'w',line:1,d:[[2,-2,0,8,3],[2,-2,-3,145,10]]},
+ pull:{n:'引体向上',b:['back','front'],j:'sew',jn:'肘关节角度',hi:150,lo:100,goal:75,pt:'s',pull:1,fix:'w',line:1,d:[[-35,12,-2,6,2],[-45,15,-10,132,8]]},
+ push:{n:'俯卧撑',j:'sew',jn:'肘关节角度',hi:150,lo:110,goal:90,pt:'s',ik:1,d:[[64,64,64],[80,80,80]]},
+ curl:{n:'二头弯举',b:['front'],j:'sew',jn:'肘关节角度',hi:145,lo:80,goal:55,pt:'w',pull:1,d:[[2,-2,0,180,172],[2,-2,-2,172,34]]}};
+const KEY='fit-track-v1';let mem={};try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+mem.goal??={};mem.logs??=[];
+const fill=()=>{for(const[id,o]of[['ex',Object.entries(EX).map(([k,e])=>[k,e.n])],['pt',Object.entries(PTS)]]){const v=$(id).value;$(id).innerHTML=o.map(([k,n])=>`<option value="${k}">${W(n)}</option>`).join('');if(v)$(id).value=v}};
+const still=[];{const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const z=n.data.trim();if(/[一-龥]/.test(z)&&!/SCRIPT|STYLE/.test(n.parentNode.tagName)&&!n.parentNode.closest('#langs')){const m=n;still.push([v=>m.data=v,z,m.data])}}
+for(const e of document.querySelectorAll('[aria-label],[placeholder]'))for(const a of['aria-label','placeholder'])if(/[一-龥]/.test(e.getAttribute(a)||''))still.push([v=>e.setAttribute(a,v),e.getAttribute(a),e.getAttribute(a)])}
+let tagF=()=>'';const tag=f=>{tagF=f;$('tag').textContent=f()};
+function setLang(l){lang=l==='en'?'en':'zh';document.documentElement.lang=lang==='en'?'en':'zh-CN';document.title=W('健身动作轨迹');for(const[set,z,raw]of still)set(lang==='zh'?raw:raw.replace(z,()=>W(z)));$('lang').textContent=lang==='en'?'华文':'English';fill();$('jname').textContent=W(ex().jn);if(T){buttons();tag(tagF);paint();logs()}}
+lang=mem.lang==='en'?'en':'zh';fill();
+$('ex').value=EX[mem.ex]?mem.ex:'squat';$('ht').value=mem.ht||170;$('model').value=mem.model??'1';
+const ex=()=>EX[$('ex').value],goal=()=>+$('goal').value||ex().goal;
+const syncEx=()=>{$('pt').value=ex().pt;$('goal').value=mem.goal[$('ex').value]||ex().goal;$('jname').textContent=W(ex().jn)};syncEx();
+const buttons=()=>{const live=mode==='live',done=two()&&plan.step==='r'&&!plan.demo,v=!two()?null:plan.demo||plan.step==='a'||done?'side':ex().b[0];
+ $('cam').textContent=live?L`结束这组`:done?L`开始新的一组`:v?W('拍'+VN[v]):L`打开摄像头`;$('upt').textContent=v?W('上传'+VN[v]+'视频'):L`上传视频`;$('play').textContent=live?L`结束`:playing?L`暂停`:L`播放`};
+
+/* ---------- 轨迹与计次 ---------- */
+const DRIVE=true;let frames=[],T,mode='demo',ar=1.33,cur=0,playing=false,mirror=false;
+const angle=(a,b,c)=>{const d=Math.abs(Math.atan2(a[1]-b[1],a[0]-b[0])-Math.atan2(c[1]-b[1],c[0]-b[0]))/R;return d>180?360-d:d};
+const pickSide=()=>{if($('side').value!=='auto')return $('side').value;let l=0,r=0;for(const f of frames)for(const k of 'sewhka'){l+=f.p['l'+k][2];r+=f.p['r'+k][2]}return T?.side==='r'?(l>r*1.08?'l':'r'):(r>l*1.08?'r':'l')};
+const LR=['l','r'],med=a=>a.sort((x,y)=>x-y)[a.length>>1];
+const pickView=()=>{const v=wantV();if(v!=='auto')return v;if(mode==='demo'||!frames.length)return'side';return seen()};
+const seen=()=>{
+ const q=frames.filter((_,i)=>i%Math.ceil(frames.length/300)===0).map(f=>f.p),w=med(q.map(p=>Math.hypot(p.ls[0]-p.rs[0],p.ls[1]-p.rs[1])/Math.max(.01,Math.hypot((p.ls[0]+p.rs[0]-p.lh[0]-p.rh[0])/2,(p.ls[1]+p.rs[1]-p.lh[1]-p.rh[1])/2))));
+ return w<(T&&T.view!=='side'?.42:.5)?'side':med(q.map(p=>p.ls[0]-p.rs[0]))>0?'front':'back'};
+const ang3=(a,b,c)=>{const u=a.map((v,i)=>v-b[i]),v=c.map((x,i)=>x-b[i]);return Math.acos(Math.max(-1,Math.min(1,u.reduce((s,x,i)=>s+x*v[i],0)/(Math.hypot(...u)*Math.hypot(...v)||1))))/R};
+const face=()=>T.view!=='side',legs=()=>/dead|squat/.test($('ex').value);
+const fresh=()=>({demo:false,step:'a',a:null,b:null,saved:false});
+let plan=fresh(),stepView='side',slot='a';
+const two=()=>!!ex().b,wantV=()=>two()?stepView:$('view').value,VN={side:'侧面',front:'正面',back:'背面'};
+const mk=()=>({view:pickView(),side:pickSide(),s:[],reps:[],flex:false,bot:0,top:-1,lens:[]});
+function push(f){
+ const e=ex(),g=k=>f.p[T.side+k],[a,b,c]=[...e.j].map(g),q=g($('pt').value);
+ let raw,q2=q,ex2={};
+ if(face()){
+  const pt=$('pt').value,L=f.p['l'+pt],Q=f.p['r'+pt];
+  if(!f.w||Math.min(...LR.flatMap(d=>[...e.j,pt].map(k=>f.p[d+k][2])))<.4)return;
+  raw=LR.reduce((s,d)=>s+ang3(...[...e.j].map(k=>f.w[d+k])),0)/2;
+  q2=[(L[0]+Q[0])/2,(L[1]+Q[1])/2];const P=f.p;
+  ex2={L,Q,tilt:L[1]-Q[1],hx:(P.lh[0]+P.rh[0])/2,kr:Math.min(P.lk[2],P.rk[2],P.la[2],P.ra[2])>.4?Math.abs(P.lk[0]-P.rk[0])/Math.max(.02,Math.abs(P.la[0]-P.ra[0])):null};
+ }else{if(Math.min(a[2],b[2],c[2])<.4)return;raw=angle(a,b,c);const hp=g('h');ex2={hx:hp[2]>.4?hp[0]:null}}
+ const S=T.s,pr=S.at(-1),v=pr&&f.t-pr.t<.5?pr.a+(raw-pr.a)*Math.min(1,(f.t-pr.t)*18):raw,i=S.length;
+ S.push({t:f.t,a:v,x:q2[0],y:q2[1],...ex2});
+ const [s,h,k,n]=['s','h','k','a'].map(g);
+ if(face()&&/bench|push/.test($('ex').value)){const l=f.p.ls,q=f.p.rs;T.lens.push(Math.hypot(l[0]-q[0],l[1]-q[1])*.779/.23)}
+ else if(Math.min(s[2],h[2],k[2],n[2])>.5)T.lens.push(Math.hypot(s[0]-h[0],s[1]-h[1])+Math.hypot(h[0]-k[0],h[1]-k[1])+Math.hypot(k[0]-n[0],k[1]-n[1]));
+ const L=T.reps.at(-1);if(L?.open){if(v>S[i-1].a+.15)L.e=i;else L.open=false}
+ if(v>=e.hi){
+  if(T.flex){T.flex=false;
+   let st=T.top<0?T.bot:T.top;if(T.top>=0){const min=L?L.e:0;while(st>min&&S[st-1].a>S[st].a+.15)st--}
+   if(S[i].t-S[st].t>.4)T.reps.push({s:st,b:T.bot,e:i,open:true,half:T.top<0});}
+  T.top=i;
+ }else if(T.flex){if(v<S[T.bot].a)T.bot=i}
+ else if(v<e.lo){T.flex=true;T.bot=i}
+}
+function redo(){T=mk();for(const f of frames)push(f);paint()}
+const cmPer=()=>{if(T.lens.length<10)return null;const a=[...T.lens].sort((x,y)=>x-y);return(+$('ht').value||170)*.779/a[Math.floor(a.length*.9)]};
+function stat(r){const S=T.s,c=cmPer(),seg=S.slice(r.s,r.e+1),xs=seg.map(p=>p.x),ys=seg.map(p=>p.y),pull=ex().pull,
+ t1=S[r.b].t-S[r.s].t,t2=S[r.e].t-S[r.b].t,rise=pull?Math.abs(S[r.b].y-S[r.s].y):Math.abs(S[r.e].y-S[r.b].y),up=pull?t1:t2,dn=pull?t2:t1;
+ let tl=null,sh=null,kr=null;
+ if(face()){const t0=seg[0].tilt,d=seg.map(p=>p.tilt-t0).reduce((m,v)=>Math.abs(v)>Math.abs(m)?v:m,0),hs=seg.map(p=>p.hx),ks=seg.map(p=>p.kr).filter(v=>v!=null).sort((x,y)=>x-y);tl=c&&d*c;sh=c&&(Math.max(...hs)-Math.min(...hs))*c;kr=legs()&&ks.length?ks[Math.floor(ks.length*.05)]:null}
+ const hv=seg.map(p=>p.hx).filter(v=>v!=null),sw=!face()&&$('ex').value==='pull'&&c&&hv.length>seg.length/2?(Math.max(...hv)-Math.min(...hv))*c:null;
+ return{tl,sh,kr,sw,min:S[r.b].a,rom:c&&(Math.max(...ys)-Math.min(...ys))*c,dr:c&&(Math.max(...xs)-Math.min(...xs))*c,up:r.half&&pull?0:up,dn:r.half&&!pull?0:dn,v:c&&up>0?rise*c/100/up:null}}
+const side=v=>v==null?'–':Math.abs(v)<.5?L`持平`:v>0?L`左低 ${v.toFixed(1)} cm`:L`右低 ${(-v).toFixed(1)} cm`,TL=4,KR=.85,SW=20;
+const fx=(v,d=0,u='')=>v==null||!isFinite(v)||v===0?'–':v.toFixed(d)+u;
+
+/* ---------- 示例动作 ---------- */
+function demoFrames(){
+ const e=ex(),vw=wantV()==='auto'?'side':wantV(),[A,B]=e.d,H=.8,out=[],L=[.246,.245,.288,.186,.146],dep=[1,.97,1.03,.74,1],P=3.4;
+ const step=(o,len,d)=>[o[0]+Math.sin(d*R)*len*H,o[1]-Math.cos(d*R)*len*H];
+ for(let i=0;i<=5*P*24;i++){const t=i/24,n=Math.min(4,Math.floor(t/P)),u=t-n*P;
+  let m=u<.4?0:u<1.8?(1-Math.cos((u-.4)/1.4*Math.PI))/2:u<2?1:u<3?(1+Math.cos((u-2)*Math.PI))/2:0;m*=dep[n];
+  const d=A.map((a,k)=>a+(B[k]-a)*m),wob=Math.sin(u/P*6.28)*(n==3?.018:.006);
+  let a=[0,0],k=step(a,L[0],d[0]),h=step(k,L[1],d[1]),s=step(h,L[2],d[2]),el,w;
+  if(e.ik){const s0=step(step(step(a,L[0],A[0]),L[1],A[1]),L[2],A[2]);w=[s0[0]+.01,0];const D=Math.min(Math.hypot(w[0]-s[0],w[1]-s[1]),(L[3]+L[4])*H*.999),u1=L[3]*H,u2=L[4]*H,q=Math.acos((u1*u1+D*D-u2*u2)/(2*u1*D)),z=Math.atan2(w[1]-s[1],w[0]-s[0]);el=[s[0]+Math.cos(z+q)*u1,s[1]+Math.sin(z+q)*u1]}
+  else{el=step(s,L[3],d[3]);w=step(el,L[4],d[4]);
+   if(e.line){const W=q=>step(step([0,0],L[3],q[3]),L[4],q[4]),wa=W(A),wb=W(B),v=[wa[0]+(wb[0]-wa[0])*m,wa[1]+(wb[1]-wa[1])*m],D=Math.hypot(...v),u1=L[3]*H,u2=L[4]*H,q=Math.acos(Math.min(1,(u1*u1+D*D-u2*u2)/(2*u1*D))),z=Math.atan2(v[1],v[0]),c=[z+q,z-q].map(k=>[s[0]+Math.cos(k)*u1,s[1]+Math.sin(k)*u1]);w=[s[0]+v[0],s[1]+v[1]];const ds=c.map(k=>Math.hypot(k[0]-el[0],k[1]-el[1]));el=ds[0]<ds[1]?c[0]:c[1]}}
+  const nn=step(s,.13,d[2]+(e.ik?-8:6)),o=e.fix?[.66-w[0],.2-w[1]]:e.ik||$('ex').value=='bench'?[(e.ik?.3:.95),.8]:[.62,.93],p={};
+  const put=(q,x,v,dx)=>p[q]=[x[0]+o[0]+wob+dx,x[1]+o[1],v];
+  for(const[q,x]of Object.entries({s,e:el,w,h,k,a})){put('r'+q,x,.99,0);put('l'+q,x,.6,-.014)}put('n',nn,1,0);
+  const f={t,p};
+  if(vw!=='side'){const bad=n===3?m:0,X={s:.115,e:.2,w:.17,h:.055,k:.085-.045*bad,a:.08},wd={},all={s,e:el,w,h,k,a},oy=o[1],fs=vw==='front'?1:-1;
+   for(const[sd,sg]of[['l',1],['r',-1]])for(const q in all){const up='sew'.includes(q)?1:0,lat=(sg*X[q]*H)*fs,drop=up&&sg>0?.022*bad*(q==='w'?2:1):0;p[sd+q]=[.665+lat+(q==='a'?0:.02*bad),all[q][1]+oy+drop,.95];wd[sd+q]=[sg*.1,all[q][1],all[q][0]]}
+   p.n=[.665+.02*bad,nn[1]+oy,1];f.w=wd}
+  out.push(f)}
+ return out}
+
+/* ---------- 画面 ---------- */
+const cv=$('cv'),cx=cv.getContext('2d'),vid=$('vid');let hasVid=false;
+function draw(){
+ const W=cv.clientWidth,H=cv.clientHeight,dp=Math.min(devicePixelRatio||1,2);if(cv.width!==Math.round(W*dp)||cv.height!==Math.round(H*dp)){cv.width=Math.round(W*dp);cv.height=Math.round(H*dp)}
+ cx.setTransform(dp,0,0,dp,0,0);cx.fillStyle='#0c0a0a';cx.fillRect(0,0,W,H);
+ const z=Math.min(H,W/ar),ox=(W-z*ar)/2,oy=(H-z)/2,X=x=>mirror?W-ox-x*z:ox+x*z,Y=y=>oy+y*z;
+ if(hasVid&&vid.readyState>1){cx.save();if(mirror){cx.translate(W,0);cx.scale(-1,1)}cx.drawImage(vid,ox,oy,z*ar,z);cx.restore();cx.fillStyle='#0003';cx.fillRect(ox,oy,z*ar,z)}
+ else if(mode==='demo'){cx.fillStyle='#2a2223';const y=Y({pull:.985,push:.83,bench:.83}[$('ex').value]||.95);cx.fillRect(0,y,W,H-y);if($('ex').value=='pull'){cx.fillStyle='#8c8182';cx.fillRect(0,Y(.2)-3,W,6)}if($('ex').value=='bench'&&!face()){cx.fillStyle='#4a3f41';cx.fillRect(X(.28),Y(.625),z*.52,z*.035);cx.fillRect(X(.4),Y(.64),z*.03,z*.19)}}
+ const S=T.s;let hiI=S.length-1;if(mode!=='live'){hiI=bis(S,cur)}
+ let rs=0;for(const r of T.reps)if(r.e<=hiI||r.s<=hiI)rs=r.s;if(T.reps.length&&T.reps.at(-1).e<hiI&&T.top>=0&&T.flex&&mode==='live')rs=T.top;
+ const pull=ex().pull;
+ cx.lineCap=cx.lineJoin='round';
+ for(let i=Math.max(1,hiI-3000);i<=hiI;i++){const p=S[i-1],q=S[i];if(q.t-p.t>.6)continue;const o=S[Math.max(0,i-4)],fl=q.a<o.a,go=pull?fl:!fl,hot=i>rs;cx.globalAlpha=hot?1:.28;cx.lineWidth=hot?4:2;cx.strokeStyle=go?'#ff5a4c':'#5aa9ff';cx.beginPath();for(const[u,v]of p.L?[[p.L,q.L],[p.Q,q.Q]]:[[[p.x,p.y],[q.x,q.y]]]){cx.moveTo(X(u[0]),Y(u[1]));cx.lineTo(X(v[0]),Y(v[1]))}cx.stroke()}
+ cx.globalAlpha=1;
+ const f=mode==='live'?frames.at(-1):frames[bis(frames,cur)];if(!f||Math.abs(f.t-(mode==='live'?f.t:cur))>.4)return;
+ const bone=(a,b,al,w)=>{const p=f.p[a],q=f.p[b];if(Math.min(p[2],q[2])<.35)return;cx.globalAlpha=al;cx.lineWidth=w;cx.beginPath();cx.moveTo(X(p[0]),Y(p[1]));cx.lineTo(X(q[0]),Y(q[1]));cx.stroke()};
+ cx.strokeStyle='#fff';const far=T.side==='l'?'r':'l',dm=!hasVid;
+ const fc=face();if(fc){if(dm&&/squat|dead|bench|press/.test($('ex').value)){const a=f.p.lw,b=f.p.rw,k=.55;cx.strokeStyle='#8c8182';cx.globalAlpha=1;cx.lineWidth=6;cx.beginPath();cx.moveTo(X(a[0]+(a[0]-b[0])*k),Y(a[1]+(a[1]-b[1])*k));cx.lineTo(X(b[0]+(b[0]-a[0])*k),Y(b[1]+(b[1]-a[1])*k));cx.stroke();cx.strokeStyle='#fff'}bone('ls','rs',.92,dm?13:4);bone('lh','rh',.92,dm?13:4)}
+ for(const[sd,al,w]of[[far,fc?.92:.28,dm?(fc?13:9):2+2*fc],[T.side,dm?.92:.95,dm?13:4]])for(const b of['se','ew','sh','hk','ka'])bone(sd+b[0],sd+b[1],al,w);
+ if(dm){const n=f.p.n;cx.globalAlpha=.95;cx.fillStyle='#fff';cx.beginPath();cx.arc(X(n[0]),Y(n[1]),z*.048,0,7);cx.fill()}
+ cx.globalAlpha=1;
+ for(const sd of fc?LR:[T.side]){const J=f.p[sd+ex().j[1]];cx.fillStyle='#ffd21f';cx.beginPath();cx.arc(X(J[0]),Y(J[1]),6,0,7);cx.fill();
+ const q=f.p[sd+$('pt').value];cx.lineWidth=3;cx.strokeStyle='#0c0a0a';cx.fillStyle='#ff5a4c';cx.beginPath();cx.arc(X(q[0]),Y(q[1]),9,0,7);cx.fill();cx.stroke();
+ if(fc){cx.font='600 14px sans-serif';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(sd==='l'?L`左`:L`右`,X(q[0]),Y(q[1])-16)}}
+}
+const bis=(a,t)=>{let l=0,h=a.length-1;while(l<h){const m=(l+h+1)>>1;a[m].t<=t+1e-4?l=m:h=m-1}return Math.max(0,h)};
+const dur=()=>frames.length?frames.at(-1).t:0;
+
+function readout(){
+ const S=T.s,live=mode==='live',i=live?S.length-1:bis(S,cur),done=live?T.reps:T.reps.filter(r=>r.e<=i+1);
+ $('cnt').textContent=done.length;$('ang').textContent=S[i]?(face()?L`约 `:'')+Math.round(S[i].a)+'°':'–';const F=face(),K=F&&legs();$('l2').textContent=F?L`左右高低差`:L`水平偏移`;$('l3').textContent=F?(K?L`膝宽/踝宽`:L`身体左右偏移`):L`发力速度`;
+ const r=done.at(-1);if(!r){$('rmin').textContent=$('rdr').textContent=$('rv').textContent='–';$('tip').textContent=S.length?'':L`还没有识别到动作`;return}
+ const m=stat(r);$('rmin').textContent=(F?L`约 `:'')+Math.round(m.min)+'°';$('rdr').textContent=F?side(m.tl):fx(m.dr,1,' cm');$('rv').textContent=F?(K?fx(m.kr,2):(m.sh==null?'–':m.sh.toFixed(1)+' cm')):fx(m.v,2,' m/s');
+ const w=F?[m.kr!=null&&m.kr<KR&&L`膝盖向内收`,m.tl!=null&&Math.abs(m.tl)>TL&&side(m.tl)].filter(Boolean):[];if(w.length){$('tip').textContent=L`第 ${done.length} 次：${w.join(L`，`)}`;return}
+ $('tip').textContent=m.min>goal()+3?L`第 ${done.length} 次幅度不够：离目标 ${goal()}° 还差 ${Math.round(m.min-goal())}°`:L`第 ${done.length} 次幅度达标`;
+}
+function chart(){
+ const s=$('chart'),W=s.clientWidth,H=120,D=dur()||1,S=T.s,y=a=>8+(180-a)/160*(H-16),x=t=>t/D*W;if(!W)return;
+ const st=Math.max(1,Math.floor(S.length/900));let d='',pt=-9;for(let i=0;i<S.length;i+=st){d+=(S[i].t-pt>.6+st/20?'M':'L')+x(S[i].t).toFixed(1)+' '+y(S[i].a).toFixed(1);pt=S[i].t}
+ s.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ s.innerHTML=T.reps.map((r,i)=>`<rect x="${x(S[r.s].t)}" width="${Math.max(1,x(S[r.e].t)-x(S[r.s].t))}" height="${H}" fill="var(--line)" opacity=".55"/><text x="${x(S[r.s].t)+5}" y="${H-8}" font-size="13" fill="var(--soft)">${i+1}</text>`).join('')+
+ `<line x2="${W}" y1="${y(goal())}" y2="${y(goal())}" stroke="var(--go)" stroke-dasharray="5 5"/><text x="${W-4}" y="${y(goal())-5}" text-anchor="end" font-size="13" fill="var(--go)">${L`目标 ${goal()}°`}</text><path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2"/><line id="ph" y2="${H}" stroke="var(--red)" stroke-width="2"/>`;head()}
+function head(){const p=$('ph');if(p){const X=(mode==='live'?1:cur/(dur()||1))*$('chart').clientWidth;p.setAttribute('x1',X);p.setAttribute('x2',X)}$('seek').value=mode==='live'?1000:cur/(dur()||1)*1000}
+const N=(v,d)=>v==null?'':v.toFixed(d);
+const cols=()=>[[L`移动距离`,m=>fx(m.rom,0,' cm'),L`移动距离(cm)`,m=>N(m.rom,1)],
+ ...(face()?[[L`左右高低差`,m=>side(m.tl),L`高低差(cm，正数=左低)`,m=>N(m.tl,1),m=>Math.abs(m.tl)>TL],[L`身体偏移`,m=>m.sh==null?'–':m.sh.toFixed(1)+' cm',L`身体偏移(cm)`,m=>N(m.sh,1)],...(legs()?[[L`膝宽/踝宽`,m=>fx(m.kr,2),L`膝宽/踝宽`,m=>N(m.kr,2),m=>m.kr!=null&&m.kr<KR]]:[])]:[[L`水平偏移`,m=>fx(m.dr,1,' cm'),L`水平偏移(cm)`,m=>N(m.dr,1)],...($('ex').value==='pull'?[[L`身体摆动`,m=>m.sw==null?'–':m.sw.toFixed(1)+' cm',L`身体摆动(cm)`,m=>N(m.sw,1),m=>m.sw>SW]]:[])]),
+ [L`发力`,m=>fx(m.up,1,L` 秒`),L`发力(秒)`,m=>N(m.up,2)],[L`还原`,m=>fx(m.dn,1,L` 秒`),L`还原(秒)`,m=>N(m.dn,2)],[L`发力速度`,m=>fx(m.v,2,' m/s'),L`发力速度(m/s)`,m=>N(m.v,3)]];
+function mini(r){const g=T.s.slice(r.s,r.e+1),xs=g.map(p=>p.x),ys=g.map(p=>p.y),a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b,k=48/Math.max(w,h,.01),sg=mirror?-1:1;
+ const pa=(i,j)=>T.s.slice(i,j+1).map((p,n)=>(n?'L':'M')+(28+sg*(p.x-a-w/2)*k).toFixed(1)+' '+(28+(p.y-b-h/2)*k).toFixed(1)).join('');
+ const [c1,c2]=ex().pull?['--go','--back']:['--back','--go'];return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="${pa(r.s,r.b)}" fill="none" stroke="var(${c1})" stroke-width="2.5"/><path d="${pa(r.b,r.e)}" fill="none" stroke="var(${c2})" stroke-width="2.5"/></svg>`}
+function table(){
+ const ms=T.reps.map(stat),okn=ms.filter(m=>m.min<=goal()+3).length;
+ const hs=ms.length?L`${W(ex().n)} ${ms.length} 次，${okn} 次达到目标幅度`:L`${W(ex().n)}：还没有完成的次数`;$('sum').textContent=two()?L`${W(VN[T.view])}：${hs}`:hs;
+ const C=cols(),HD=[lang==='en'?'Rep':'次',L`轨迹`,L`最小角度`,...C.map(c=>c[0])];$('hd').innerHTML=HD.map(h=>`<th scope="col">${h}</th>`).join('');$('sidel').hidden=face();
+ $('rows').innerHTML=ms.map((m,i)=>{const lo=m.min>goal()+3;return'<tr>'+[`<b class="n">${i+1}</b>`,`<div>${mini(T.reps[i])}</div>`,`<b class="n ${lo?'go':''}">${Math.round(m.min)}°</b>${lo?`<span class="go small">${L` 不够`}</span>`:''}`,...C.map(c=>`<b class="n ${c[4]?.(m)?'go':''}">${c[1](m)}</b>`)].map((c,k)=>`<td data-l="${HD[k]}">${c}</td>`).join('')+'</tr>'}).join('');
+ $('cmnote').textContent=(mode==='demo'?L`当前是示例数据。`:'')+(ms.length&&!cmPer()?L`没有拍到全身，无法换算距离和速度。`:L`距离按身高 ${+$('ht').value||170} cm 推算。`)+(face()?L`左右指你自己的左右；高低差从每次起始姿势算起，超过 ${TL} cm 标红。`+(legs()?L`膝宽/踝宽低于 ${KR} 标红，表示膝盖向内收。`:''):'');
+ $('csv').disabled=!ms.length;$('save').disabled=mode==='demo'||mode==='live'||(two()?!plan.a||!plan.b||plan.saved:!ms.length);if(ms.length&&T.view==='side'&&$('ex').value==='pull')$('cmnote').textContent+=L`身体摆动超过 ${SW} cm 标红。`}
+function paint(){draw();readout();chart();if(mode!=='live'&&mode!=='file')report();table();steps();buttons()}
+
+/* ---------- 回放 ---------- */
+let last=0;
+function setPlay(v){playing=v;buttons();if(hasVid&&mode==='replay'){if(v)vid.play().catch(()=>{});else vid.pause()}last=performance.now()}
+function tick(now){
+ if(playing&&(mode==='demo'||mode==='replay')){
+  if(hasVid){cur=vid.currentTime;if(vid.ended||cur>=dur()){setPlay(false)}}else{cur+=Math.min(.1,(now-last)/1000);if(cur>dur())cur=0}
+  last=now;draw();readout();head()}
+ requestAnimationFrame(tick)}
+function seek(t){if(mode!=='demo'&&mode!=='replay')return;cur=Math.max(0,Math.min(dur(),t));if(hasVid){vid.currentTime=cur}draw();readout();head()}
+vid.addEventListener('seeked',()=>{if(mode==='replay')draw()});
+$('play').onclick=()=>{if(mode==='live'){stopCam();return}if(!playing&&cur>=dur()-.05)seek(0);setPlay(!playing)};
+$('seek').oninput=e=>{setPlay(false);seek(e.target.value/1000*dur())};
+$('chart').onclick=e=>{setPlay(false);seek(e.offsetX/$('chart').clientWidth*dur())};
+
+/* ---------- 姿态识别 ---------- */
+let pose=null,ready=null,got=null,clock=0,job=0;
+let act=null;
+const say=(t,p,btn,btn2,fn)=>{act=fn||null;$('msgc').hidden=!btn2;if(btn2)$('msgc').textContent=btn2;$('msg').hidden=t==null;if(t!=null)$('msgt').textContent=t;$('prog').hidden=p==null;if(p!=null)$('prog').value=p;$('msgb').hidden=!btn;if(btn)$('msgb').textContent=btn};
+const url=f=>new URL('pose/'+(window.POSE_NAMES?.[f]||f),document.baseURI).href;
+async function loadPose(){
+ const mc=+$('model').value;
+ ready??=(async()=>{
+  const need=[['pose_solution_simd_wasm_bin.wasm',6104372],['pose_solution_packed_assets.data',2962288],[mc?'pose_landmark_full.tflite':'pose_landmark_lite.tflite',mc?6440512:2819824]],all=need.reduce((s,n)=>s+n[1],0);let g=0;
+  say(L`正在加载识别模型（只需一次）`,0);
+  await Promise.all(need.map(async([f])=>{const r=await fetch(url(f));if(!r.ok)throw Error('model '+r.status);const rd=r.body.getReader();for(;;){const{done,value}=await rd.read();if(done)break;g+=value.length;say(L`正在加载识别模型（只需一次）`,Math.min(1,g/all))}}));
+  pose=new Pose({locateFile:url});pose.onResults(r=>{got=r.poseLandmarks?r:null});
+ })();
+ try{await ready;say(L`正在启动识别`,null);pose.setOptions({modelComplexity:mc,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await pose.initialize()}catch(e){ready=null;pose=null;throw e}
+}
+async function detect(t,base){got=null;await pose.send({image:vid},base+t*1000);clock=base+t*1000;if(!got)return null;const p={},w=got.poseWorldLandmarks?{}:null;for(const k in IDX){const l=got.poseLandmarks[IDX[k]],g=w&&got.poseWorldLandmarks[IDX[k]];p[k]=[l.x*ar,l.y,l.visibility??1];if(w)w[k]=[g.x,g.y,g.z]}return{t,p,w}}
+const add=f=>{frames.push(f);if(frames.length%30===0&&(pickSide()!==T.side||pickView()!==T.view))redo();else push(f)};
+let stream=null,facing='environment',objUrl=null;
+let clip=null,recd=null;
+function record(st){recd=null;if(!DRIVE||!window.MediaRecorder)return;const type=['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));if(!type)return;
+ try{const me={parts:[],keep:false},m=new MediaRecorder(st,{mimeType:type,videoBitsPerSecond:4e6});me.m=m;m.ondataavailable=e=>e.data.size&&me.parts.push(e.data);m.onstop=()=>{if(me.keep&&(recd===me||me.take)&&me.parts.length){const old=clip;clip=new Blob(me.parts,{type:type.split(';')[0]});if(me.take)me.take.clip=clip;if(recd!==me)clip=old;driveUi()}};m.start(1000);recd=me}catch(e){console.error(e)}}
+let lock=null;async function awake(on){try{if(on)lock=await navigator.wakeLock.request('screen');else{lock?.release();lock=null}}catch{}}
+function reset(){job++;if(recd){const m=recd.m;recd=null;if(m.state!=='inactive')m.stop()}clip=null;driveUi();setPlay(false);if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.pause();vid.srcObject=null;vid.removeAttribute('src');vid.load();if(objUrl){URL.revokeObjectURL(objUrl);objUrl=null}hasVid=false;mirror=false;frames=[];cur=0;$('seek').disabled=false;$('flip').hidden=true;awake(false);say(null)}
+function showDemo(k='a'){reset();mode='demo';ar=1.33;slot=k;
+ if(two()){plan={...fresh(),demo:true,step:'r'};for(const q of['a','b']){stepView=q==='a'?'side':ex().b[0];plan[q]={view:stepView,frames:demoFrames(),ar}}stepView=plan[k].view;frames=plan[k].frames}else{plan={...fresh(),demo:true};frames=demoFrames()}
+ tag(()=>{const n=W(ex().n);return{front:L`示例动作：${n}（正面）`,back:L`示例动作：${n}（背面）`}[wantV()]||L`示例动作：${n}`});redo();cur=dur()*.5;seek(cur);setPlay(!matchMedia('(prefers-reduced-motion:reduce)').matches)}
+
+/* ---------- 双角度流程 ---------- */
+const needName=k=>k==='a'?W('侧面'):W(ex().b.length>1?(ex().b[0]==='back'?'背面或正面':'正面或背面'):VN[ex().b[0]]);
+function begin(){if(plan.demo||plan.step==='r'||!two())plan=fresh();if(two()){slot=plan.step;stepView=slot==='a'?'side':ex().b[0]}}
+async function showTake(k){const tk=plan[k];if(!tk)return;if(plan.demo){showDemo(k);return}
+ reset();const id=job;slot=k;stepView=tk.view;frames=tk.frames;ar=tk.ar;mirror=tk.mirror;clip=tk.clip;mode='replay';driveUi();tag(()=>W(VN[tk.view]));
+ if(tk.vid){objUrl=URL.createObjectURL(tk.clip);vid.src=objUrl;try{const w=ev('loadeddata',20000);vid.load();await w;if(id!==job)return;hasVid=true}catch{if(id!==job)return}}
+ redo();seek(0)}
+// 一段拍完：先查方向，再查有没有完整动作，都通过才算完成这一步
+function finish(vidOk){
+ if(!two()||!frames.length)return;const k=slot,det=seen(),ok=k==='a'?det==='side':ex().b.includes(det),tk={frames,ar,mirror,clip,vid:vidOk};if(recd)recd.take=tk;
+ const accept=()=>{
+  if(!T.reps.length){say(L`没有识别到完整的动作，这个角度要重拍。请看页面底部的拍摄建议。`,null,L`知道了`,null,()=>{});return}
+  tk.view=stepView=k==='a'?'side':ok?det:ex().b[0];plan[k]=tk;plan.saved=false;plan.step=!plan.a?'a':!plan.b?'b':'r';tag(()=>W(VN[tk.view]));redo();
+  if(plan.step==='r')say(L`两个角度都完成了，综合报告已经出来。`,null,L`看报告`,null,()=>$('report').scrollIntoView({behavior:'smooth'}));
+  else say(L`${W(VN[tk.view])}完成，共 ${T.reps.length} 次。接着把手机移到${needName(plan.step)}，用同样的重量和次数再拍一组。`,null,L`继续`,null,()=>{})};
+ if(ok)accept();else say(L`这段看起来是从${W(VN[det])}拍的，这一步需要${needName(k)}。`,null,L`重拍`,L`角度没错，照样使用`,v=>{if(v)accept()})}
+function steps(){
+ $('viewl').hidden=two();if(!two()){$('steps').innerHTML=`<p>${L`这个动作只需拍一个方向，建议从侧面拍。`}</p>`;return}
+ const busy=mode==='live'||mode==='file',full=plan.a&&plan.b;
+ $('steps').innerHTML=['a','b'].map((k,i)=>{const tk=plan[k],now=busy?slot===k:slot===k&&tk||(!tk&&plan.step===k);
+  return `<div class="st"><button class="go1 ${now?'on':''}" data-k="${k}" ${busy?'disabled':''}>${i+1}. ${tk?W(VN[tk.view]):needName(k)}<small>${busy&&slot===k?L`正在拍`:tk?(plan.demo?L`示例`:L`已完成`):plan.step===k?L`下一步`:L`待拍`}</small></button>${tk&&!plan.demo&&!busy?`<button class="re" data-r="${k}">${L`重拍`}</button>`:''}</div>`}).join('')+
+ `<div class="st"><button class="go1" data-k="r" ${full&&!busy?'':'disabled'}>3. ${L`综合报告`}<small>${full?(plan.demo?L`示例`:L`已完成`):L`两个角度都拍完才有`}</small></button></div>`}
+$('steps').onclick=e=>{const b=e.target.closest('button');if(!b||mode==='live'||mode==='file')return;const{k,r}=b.dataset;
+ if(r){plan[r]=null;plan.saved=false;plan.step=!plan.a?'a':'b';if(plan.a||plan.b)showTake(plan.a?'a':'b');else{reset();mode='idle';T=mk();tag(()=>'');paint()}return}
+ if(k==='r')$('report').scrollIntoView({behavior:'smooth'});else if(plan[k])showTake(k);else{plan.step=k;steps();buttons()}};
+function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;T=mk();for(const f of frames)push(f);const m=T.reps.map(stat);[frames,T,ar,stepView]=o;return m}
+const mean=(m,k)=>{const a=m.map(x=>x[k]).filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
+function report(){
+ const box=$('report');box.hidden=!two();if(!two())return;
+ if(!plan.a||!plan.b){const k=!plan.a&&!plan.b?needName('a')+' + '+needName('b'):needName(plan.a?'b':'a');box.innerHTML=`<h2>${L`综合报告`}</h2><p>${L`还差${k}。两个角度都拍完，才会出综合报告，也才能保存。`}</p>`;return}
+ const A=measure(plan.a),B=measure(plan.b),n=A.length,bad=A.filter(m=>m.min>goal()+3).length,isP=$('ex').value==='pull',sw=mean(A,'sw'),tl=mean(B,'tl'),over=B.filter(m=>Math.abs(m.tl)>TL).length,kn=B.filter(m=>m.kr!=null&&m.kr<KR).length,vs=A.map(m=>m.v).filter(Boolean),slow=vs.length>1?Math.round((1-vs.at(-1)/Math.max(...vs))*100):0,ra=mean(A,'rom'),rb=mean(B,'rom'),df=ra&&rb?Math.round(Math.abs(ra-rb)/Math.max(ra,rb)*100):0,F=[];
+ plan.sum={n,min:mean(A,'min'),v:mean(A,'v'),tl:mean(B.map(m=>({x:m.tl==null?null:Math.abs(m.tl)})),'x')};
+ if(n!==B.length)F.push([1,L`两组次数不同（${n} 次和 ${B.length} 次），对照结果只能参考。`]);
+ F.push(bad?[1,L`${n} 次里有 ${bad} 次没到目标角度 ${goal()}°。`]:[0,L`每一次都达到目标角度 ${goal()}°。`]);
+ if(isP&&sw>SW)F.push([1,L`身体前后摆动平均 ${sw.toFixed(0)} cm，偏大，可能在借力。`]);
+ if(Math.abs(tl)>TL)F.push([1,L`整组都偏向一边：${side(tl)}。`]);else if(over)F.push([1,L`有 ${over} 次左右高低差超过 ${TL} cm。`]);
+ if(kn)F.push([1,L`有 ${kn} 次膝盖向内收。`]);
+ if(tl!=null&&!over&&!kn&&Math.abs(tl)<=TL)F.push([0,L`左右平衡没有发现明显问题。`]);
+ if(slow>=20)F.push([1,L`最后一次发力速度比最快的一次慢 ${slow}%。`]);
+ if(df>15)F.push([1,L`两组的移动距离相差 ${df}%，可能是累了，也可能是手机位置不同。`]);
+ const cm=(v,d=1)=>v==null?'–':v.toFixed(d)+' cm',kr=B.map(m=>m.kr).filter(v=>v!=null),dl=(v,a)=>`<div><h3>${L`${W(VN[v])}看到的`}</h3><dl>${a.map(([t,x])=>`<div><dt>${t}</dt><dd><b class="n">${x}</b></dd></div>`).join('')}</dl></div>`;
+ box.innerHTML=`<h2>${L`综合报告：${W(ex().n)}`}</h2><ul>${F.map(([b,t])=>`<li class="${b?'go':''}">${t}</li>`).join('')}</ul><div class="two">`+
+ dl('side',[[L`次数`,n],[L`平均最小角度`,Math.round(plan.sum.min)+'°'],[L`达到目标`,L`${n-bad} / ${n} 次`],isP?[L`平均身体摆动`,cm(sw)]:[L`平均水平偏移`,cm(mean(A,'dr'))],[L`平均移动距离`,cm(ra,0)],[L`平均发力速度`,fx(plan.sum.v,2,' m/s')]])+
+ dl(plan.b.view,[[L`次数`,B.length],[L`平均左右高低差`,side(tl)],[L`平均身体左右偏移`,cm(mean(B,'sh'))],...(legs()?[[L`最小膝宽/踝宽`,kr.length?Math.min(...kr).toFixed(2):'–']]:[]),[L`平均移动距离`,cm(rb,0)]])+
+ `</div><p class="small" style="margin-top:14px">${plan.demo?L`当前是示例数据。`:''}${L`两组是分开做的，所以只比较整组，不逐次对应。标红标准是初始值，不是教练标准。`}</p>`}
+
+$('demo').onclick=()=>showDemo();
+$('msgb').onclick=()=>{if(mode==='file'){job++;return}const f=act;say(null);if(f)f(0);else if(mode==='idle'){const k=plan.a?'a':plan.b?'b':null;k?showTake(k):showDemo()}};
+$('msgc').onclick=()=>{const f=act;say(null);f?.(1)};
+
+$('flip').onclick=()=>{facing=facing==='user'?'environment':'user';stopCam(true);openCam()};
+$('cam').onclick=()=>mode==='live'?stopCam():openCam();
+async function openCam(){
+ begin();reset();const id=job;mode='idle';T=mk();paint();tag(()=>L`摄像头`);say(L`正在请求摄像头权限`,null);
+ let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720}},audio:false})}
+ catch(e){if(id===job)say(e.name==='NotFoundError'?L`这台设备没有找到摄像头。可以改用“上传视频”。`:L`这里用不了摄像头。请在系统设置里允许使用摄像头，或先拍好再“上传视频”。`,null,L`知道了`);return}
+ if(id!==job){st.getTracks().forEach(t=>t.stop());return}
+ stream=st;const fm=st.getVideoTracks()[0].getSettings().facingMode;mirror=fm!=='environment';
+ vid.srcObject=st;await vid.play().catch(()=>{});
+ try{await loadPose()}catch(e){console.error(e);if(id===job){reset();mode='idle';say(L`识别模型加载失败，请检查网络后重试。`,null,L`知道了`)}return}
+ if(id!==job)return;
+ ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='live';frames=[];T=mk();steps();buttons();say(null);tag(()=>L`摄像头实时识别`);$('flip').hidden=false;awake(true);$('seek').disabled=true;pose.reset();
+ record(stream);const t0=performance.now(),base=clock+1000;let n=0,rc=0;
+ while(id===job&&mode==='live'){
+  const t=(performance.now()-t0)/1000;let f;try{f=await detect(t,base)}catch(e){console.error(e);say(L`识别中断了，请重新打开摄像头。`,null,L`知道了`);stopCam();return}
+  if(id!==job||mode!=='live')return;
+  ar=vid.videoWidth/vid.videoHeight||ar;if(f)add(f);draw();readout();if(!f)$('tip').textContent=L`没看到人，请退后让全身入镜`;
+  if(++n%15===0)chart();if(T.reps.length!==rc){rc=T.reps.length;table()}
+  await new Promise(r=>requestAnimationFrame(r))}
+}
+function stopCam(drop){job++;if(recd&&recd.m.state!=='inactive'){recd.keep=true;recd.m.stop()}$('flip').hidden=true;awake(false);stream?.getTracks().forEach(t=>t.stop());stream=null;vid.srcObject=null;hasVid=false;mode='replay';$('seek').disabled=false;tag(()=>L`刚才这组的回放`);cur=0;setPlay(false);redo();if(drop!==true)finish(false)}
+
+const ev=(n,ms=8000)=>new Promise((ok,no)=>{const c=()=>{clearTimeout(z);vid.removeEventListener(n,a);vid.removeEventListener('error',b)},a=()=>{c();ok()},b=()=>{c();no(Error('video'))},z=setTimeout(b,ms);vid.addEventListener(n,a);vid.addEventListener('error',b)});
+const go=async t=>{const w=ev('seeked');vid.currentTime=t;await w};
+$('file').onchange=async e=>{
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ begin();reset();const id=job;mode='idle';T=mk();paint();tag(()=>file.name);
+ try{say(L`正在打开视频`,null);objUrl=URL.createObjectURL(file);const w=ev('loadeddata',20000);vid.src=objUrl;vid.load();await w;if(!isFinite(vid.duration)){await go(1e7);await go(0)}}
+ catch{if(id===job){reset();mode='idle';say(L`这个视频打不开。请换成 MP4（H.264）格式再试；iPhone 可在 设置 › 相机 › 格式 选“兼容性最佳”。`,null,L`知道了`)}return}
+ try{await loadPose()}catch(x){console.error(x);if(id===job){reset();mode='idle';say(L`识别模型加载失败，请检查网络后重试。`,null,L`知道了`)}return}
+ if(id!==job)return;
+ say(null);clip=file;driveUi();ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='file';steps();pose.reset();$('play').disabled=true;$('seek').disabled=true;
+ const D=vid.duration,base=clock+1000;let n=0,bad=false;$('msg').style.background='none';$('msg').style.placeContent='end center';
+ try{for(let t=0;t<D;t+=1/20){await go(t);if(id!==job)break;const f=await detect(t,base);if(id!==job)break;if(f)add(f);cur=t;draw();readout();say(L`分析中 ${Math.round(t/D*100)}%`,t/D,L`到此为止`);if(++n%20===0)chart()}}
+ catch(x){console.error(x);bad=true}
+ $('play').disabled=$('seek').disabled=false;$('msg').style.background=$('msg').style.placeContent='';
+ if(mode!=='file')return;
+ say(null);mode='replay';driveUi();redo();tag(()=>file.name);
+ if(!frames.length){say(bad?L`分析时出错了，请重试。`:L`视频里没有识别到人，请看页面底部的拍摄建议。`,null,L`知道了`);return}
+ cur=0;seek(0);if(bad)$('tip').textContent=L`视频后段读取失败，只分析了前面部分。`;finish(true);
+};
+
+/* ---------- 设置、保存 ---------- */
+$('ex').onchange=()=>{mem.ex=$('ex').value;store();syncEx();if(mode==='demo'){showDemo();return}
+ if(mode!=='live'&&mode!=='file'){if(!two()){stepView='side'}else{if(plan.b&&!ex().b.includes(plan.b.view))plan.b=null;plan.step=!plan.a?'a':!plan.b?'b':'r';plan.saved=false;if(plan[slot])stepView=plan[slot].view;else if(plan.a||plan.b){showTake(plan.a?'a':'b');return}}}
+ redo()};
+$('view').onchange=()=>mode==='demo'?showDemo():redo();
+$('pt').onchange=$('side').onchange=redo;
+$('goal').onchange=()=>{const v=Math.max(20,Math.min(170,+$('goal').value||ex().goal));$('goal').value=v;mem.goal[$('ex').value]=v;store();paint()};
+$('ht').onchange=()=>{const v=Math.max(100,Math.min(230,+$('ht').value||170));$('ht').value=v;mem.ht=v;store();paint()};
+$('model').onchange=()=>{mem.model=$('model').value;store()};
+const okay=t=>{$('ok').textContent=t;setTimeout(()=>$('ok').textContent='',4000)};
+function logs(){
+ $('logs').innerHTML=mem.logs.map((l,i)=>{const d=new Date(l.t),day=d.toLocaleString(lang==='en'?'en-GB':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),v=(l.v?L`，平均 ${(+l.v).toFixed(2)} m/s`:'')+(l.tl!=null?L`，左右高低差平均 ${(+l.tl).toFixed(1)} cm`:'');return `<div class="log"><div><strong>${L`${W(EX[l.ex]?.n||'')} ${+l.n} 次${l.kg?` × ${+l.kg} kg`:''}`}</strong><div class="small">${day}${L`，平均最小角度 ${Math.round(+l.min)}°${v}`}</div></div><button data-i="${i}" aria-label="${L`删除这条记录`}">${L`删除`}</button></div>`}).join('')||`<p class="small">${L`分析完一组后点“保存这组”，记录会留在这个浏览器里。`}</p>`}
+$('logs').onclick=e=>{const i=e.target.dataset.i;if(i!=null){mem.logs.splice(i,1);store();logs()}};
+$('save').onclick=()=>{const m=T.reps.map(stat),d=two()?plan.sum:{n:m.length,min:mean(m,'min'),v:mean(m,'v')};mem.logs.unshift({t:Date.now(),ex:$('ex').value,kg:+$('kg').value||0,...d});mem.logs.length=Math.min(mem.logs.length,200);if(two())plan.saved=true;store();logs();table();okay(L`已保存`)};
+$('csv').onclick=()=>{const C=cols(),t=[L`次数,最小角度(度)`,...C.map(c=>c[2].replace(',',L`，`))].join(',')+'\n'+T.reps.map((r,i)=>{const m=stat(r);return[i+1,m.min.toFixed(1),...C.map(c=>c[3](m))].join(',')}).join('\n');navigator.clipboard.writeText(t).then(()=>okay(L`已复制，可粘贴到 Excel`),()=>okay(L`浏览器不允许复制`))};
+
+/* ---------- Google Drive ---------- */
+// 三条路：安卓 App 用系统分享；网页填了客户端 ID 就直接上传；否则用浏览器分享或下载
+const CID=window.FIT_CONFIG?.googleClientId||'',native=!!window.Capacitor?.isNativePlatform?.(),FOLDER='健身动作轨迹 Lift Path';
+let tok=null,busy=false,gis=null;
+const note=t=>$('ok').textContent=t;
+function driveUi(){$('drive').hidden=!DRIVE;$('drive').disabled=busy||!clip||mode==='file';$('unlink').hidden=!tok;$('dlink').hidden=true}
+const loadGis=()=>gis??=new Promise((ok,no)=>{const e=document.createElement('script');e.src='https://accounts.google.com/gsi/client';e.onload=ok;e.onerror=()=>{gis=null;e.remove();no(Error('gis'))};document.head.append(e)});
+if(DRIVE&&CID&&!native)loadGis().catch(()=>{});
+const clipName=()=>{const d=new Date(),z=n=>String(n).padStart(2,'0'),ext=clip.name?.match(/\.(\w{2,4})$/)?.[1].toLowerCase()||(/mp4/.test(clip.type)?'mp4':/quicktime/.test(clip.type)?'mov':'webm');return`${(W(ex().n)+(two()?'-'+W(VN[T.view]):'')).replace(/\s+/g,'-')}_${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.${ext}`};
+const token=()=>tok&&tok.until>Date.now()?Promise.resolve(tok.t):new Promise((ok,no)=>google.accounts.oauth2.initTokenClient({client_id:CID,scope:'https://www.googleapis.com/auth/drive.file',callback:r=>{if(r.error||!google.accounts.oauth2.hasGrantedAllScopes(r,'https://www.googleapis.com/auth/drive.file'))return no(Error('auth'));tok={t:r.access_token,until:Date.now()+(r.expires_in-60)*1000};ok(tok.t)},error_callback:()=>no(Error('auth'))}).requestAccessToken());
+async function api(t,url,o={}){const r=await fetch('https://www.googleapis.com/'+url,{...o,headers:{Authorization:'Bearer '+t,'Content-Type':'application/json; charset=UTF-8',...o.headers}});if(r.status===401)tok=null;if(!r.ok)throw Error('drive '+r.status);return r}
+async function toDrive(blob,name){
+ const t=await token();note(L`正在上传到 Google Drive ${0}%`);
+ const q=encodeURIComponent(`name='${FOLDER}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+ let id=(await(await api(t,`drive/v3/files?q=${q}&fields=files(id)&pageSize=1`)).json()).files[0]?.id;
+ id??=(await(await api(t,'drive/v3/files?fields=id',{method:'POST',body:JSON.stringify({name:FOLDER,mimeType:'application/vnd.google-apps.folder'})})).json()).id;
+ const type=blob.type||'video/mp4',at=(await api(t,'upload/drive/v3/files?uploadType=resumable&fields=id,webViewLink',{method:'POST',headers:{'X-Upload-Content-Type':type,'X-Upload-Content-Length':String(blob.size)},body:JSON.stringify({name,parents:[id]})})).headers.get('Location');
+ return new Promise((ok,no)=>{const x=new XMLHttpRequest;x.open('PUT',at);x.setRequestHeader('Content-Type',type);x.upload.onprogress=e=>note(L`正在上传到 Google Drive ${Math.round(e.loaded/e.total*100)}%`);x.onload=()=>x.status<300?ok(JSON.parse(x.responseText)):no(Error('put '+x.status));x.onerror=()=>no(Error('put'));x.send(blob)})}
+async function toShare(blob,name){
+ const call=(p,m,o)=>window.Capacitor.nativePromise(p,m,o),dir='fit-share',path=dir+'/'+name,step=786432;
+ note(L`正在准备视频`);await call('Filesystem','rmdir',{path:dir,directory:'CACHE',recursive:true}).catch(()=>{});
+ for(let i=0;i<blob.size;i+=step){const data=await new Promise((ok,no)=>{const f=new FileReader;f.onload=()=>ok(f.result.slice(f.result.indexOf(',')+1));f.onerror=no;f.readAsDataURL(blob.slice(i,i+step))});await call('Filesystem',i?'appendFile':'writeFile',{path,directory:'CACHE',data,recursive:true})}
+ const{uri}=await call('Filesystem','getUri',{path,directory:'CACHE'});note(L`请在分享菜单里选 Drive（云端硬盘）`);await call('Share','share',{files:[uri],dialogTitle:'Google Drive'})}
+$('drive').onclick=async()=>{
+ if(!clip||busy)return;const blob=clip,name=clipName();busy=true;driveUi();let link=null;
+ try{
+  if(native)await toShare(blob,name).catch(e=>{if(!/cancel/i.test(e.message||''))throw e;note('')});
+  else if(CID){if(!window.google?.accounts){try{await loadGis()}catch{throw Error('gis')}}link=(await toDrive(blob,name)).webViewLink;note(L`已存到 Google Drive 的“${FOLDER}”文件夹`)}
+  else{const f=new File([blob],name,{type:blob.type||'video/mp4'});
+   if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){note(L`请在分享菜单里选 Drive（云端硬盘）`);await navigator.share({files:[f]}).catch(e=>{if(e.name!=='AbortError')throw e;note('')})}
+   else{const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),60000);note(L`视频已下载，请把它拖进 drive.google.com`)}}
+ }catch(e){console.error(e);note(e.message==='auth'?L`没有完成 Google 授权，视频没有上传`:e.message==='gis'?L`连接 Google 失败，请检查网络`:/^(drive|put)/.test(e.message)?L`上传失败，视频还在这里，请再试一次`:L`保存失败，请再试一次`)}
+ busy=false;driveUi();if(link?.startsWith('https://')){$('dlink').href=link;$('dlink').hidden=false}};
+$('unlink').onclick=()=>{const t=tok?.t;tok=null;if(t)google.accounts.oauth2.revoke(t,()=>{});driveUi();note(L`已断开`)};
+
+/* ---------- 语言 ---------- */
+const pick=l=>{mem.lang=l;store();setLang(l)};
+$('lang').onclick=()=>pick(lang==='en'?'zh':'en');
+$('langs').onclick=e=>{const l=e.target.dataset.l;if(l){pick(l);$('langs').hidden=true;$('lang').focus()}};
+const ro=new ResizeObserver(()=>{if(T){draw();chart()}});ro.observe($('stage'));ro.observe($('chart'));
+logs();if('serviceWorker'in navigator&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});showDemo();setLang(lang);if(!mem.lang){$('langs').hidden=false;$('langs').querySelector(lang==='en'?'[data-l=en]':'[data-l=zh]').focus()}requestAnimationFrame(tick);
+}
+</script>
+</body></html>

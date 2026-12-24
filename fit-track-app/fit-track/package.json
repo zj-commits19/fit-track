@@ -1,0 +1,17 @@
+{
+  "name": "fit-track",
+  "version": "1.0.0",
+  "private": true,
+  "description": "健身动作轨迹 App",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "android": "node scripts/prepare-android.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/share": "^8.0.4"
+  }
+}
