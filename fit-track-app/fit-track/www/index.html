@@ -119,6 +119,7 @@ const IDX={n:0,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27
 const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖',a:'脚踝'};
 // j: 测角三点; hi/lo: 伸直/弯曲判定; pull: 弯曲方向是发力; d: 示例姿势 [小腿,大腿,躯干,上臂,前臂] 与竖直方向夹角
 const EN={
+'{} 左 {} 次 · 右 {} 次，{} 次达到目标幅度':'{}: left {}, right {} reps, {} reached the target','左 {} · 右 {}':'Left {} · Right {}','左 {} 次 · 右 {} 次':'left {} · right {} reps','左边，{}':'Left, {}','右边，{}':'Right, {}','单边做的话，换边不用停，软件会分开计次。':'If you work one side at a time, just switch. Each side is counted separately.',
 '部位':'Body part','全部':'All','腿':'Legs','臀与后侧':'Glutes and hamstrings','胸':'Chest','背':'Back','肩':'Shoulders','手臂':'Arms','核心':'Core','脚踝':'Ankle','上下偏移':'Vertical drift','上下偏移(cm)':'Vertical drift (cm)','平均上下偏移':'Average vertical drift',
 '前蹲':'Front squat','高脚杯深蹲':'Goblet squat','弓步蹲':'Split squat / lunge','腿举':'Leg press','坐姿腿屈伸':'Leg extension','腿弯举':'Leg curl','相扑硬拉':'Sumo deadlift','早安体前屈':'Good morning','上斜卧推':'Incline press','窄距卧推':'Close-grip bench press','坐姿推胸':'Seated chest press','坐姿划船':'Seated row','单臂哑铃划船':'One-arm dumbbell row','阿诺德推举':'Arnold press','锤式弯举':'Hammer curl','牧师凳弯举':'Preacher curl','绳索下压':'Triceps pushdown','颈后臂屈伸':'Overhead triceps extension','仰卧臂屈伸':'Skull crusher','仰卧起坐':'Sit-up','悬垂举腿':'Hanging leg raise',
 '软件看不出正手还是反手，记录以你选的动作为准。':'The app cannot tell your grip. The log uses the exercise you choose.','原地做，前后脚不要换位置。走动的弓步算不准。':'Stay in place and keep your feet where they are. Walking lunges are not measured well.','把正在做的那只手朝向镜头。':'Keep the working arm facing the camera.','器械不要挡住膝盖和脚踝。':'Make sure the machine does not hide your knees and ankles.','双手不要遮住肩膀和髋部。':'Do not cover your shoulders and hips with your hands.',
@@ -188,7 +189,7 @@ const more=(k,base,o)=>EX[k]={...EX[base],...o};
 more('frontsquat','squat',{n:'前蹲',d:[[3,-3,3,110,330],[34,-62,15,110,330]]});
 more('goblet','squat',{n:'高脚杯深蹲',d:[[3,-3,3,160,30],[33,-62,18,160,30]]});
 more('lunge','bss',{n:'弓步蹲',split:2,hi:150,rear:[-.19,-.03],d:[[8,-16,3,178,176],[10,-75,5,178,176]],tip:'原地做，前后脚不要换位置。走动的弓步算不准。'});
-more('legpress','squat',{n:'腿举',b:0,v:'side',lv:'',goal:95,pt:'a',fix:'h',o2:[.5,.8],d:[[-128,-132,-45,150,120],[-80,-170,-45,150,120]],tip:'器械不要挡住膝盖和脚踝。'});
+more('legpress','squat',{n:'腿举',b:0,v:'side',lv:'',goal:95,hi:150,uni:1,pt:'a',fix:'h',o2:[.5,.8],d:[[-128,-132,-45,150,120],[-80,-170,-45,150,120]],tip:'单边做的话，换边不用停，软件会分开计次。'});
 more('legext','legpress',{n:'坐姿腿屈伸',goal:105,o2:[.55,.62],d:[[-85,-90,-10,170,140],[5,-90,-10,170,140]]});
 more('legcurl','legpress',{n:'腿弯举',goal:100,pull:1,o2:[.62,.62],d:[[-90,-90,-90,170,120],[-175,-90,-90,170,120]]});
 more('sumo','dead',{n:'相扑硬拉',d:[[3,-3,0,178,178],[6,-62,45,182,182]]});
@@ -197,10 +198,10 @@ more('incline','bench',{n:'上斜卧推',v:'side',line:1,d:[[5,-84,-50,10,0],[5,
 more('closebench','bench',{n:'窄距卧推'});
 more('chestpress','seatpress',{n:'坐姿推胸',b:0,v:'side',hz:1,goal:85,d:[[5,-85,-5,95,92],[5,-85,-5,215,100]]});
 more('seatrow','chestpress',{n:'坐姿划船',goal:90,pull:1,d:[[5,-85,0,102,98],[5,-85,-6,228,122]]});
-more('onerow','row',{n:'单臂哑铃划船',v:'side',tip:'把正在做的那只手朝向镜头。'});
+more('onerow','row',{uni:1,n:'单臂哑铃划船',v:'side',tip:'把正在做的那只手朝向镜头。'});
 more('arnold','seatpress',{n:'阿诺德推举'});
 more('hammer','curl',{n:'锤式弯举'});
-more('preacher','curl',{n:'牧师凳弯举',b:0,v:'side',goal:70,d:[[5,-85,10,140,136],[5,-85,10,140,22]]});
+more('preacher','curl',{uni:1,n:'牧师凳弯举',b:0,v:'side',goal:70,d:[[5,-85,10,140,136],[5,-85,10,140,22]]});
 more('pushdown','curl',{n:'绳索下压',b:0,v:'side',pull:0,goal:90,d:[[2,-2,5,180,176],[2,-2,5,180,76]]});
 more('ohext','pushdown',{n:'颈后臂屈伸',goal:80,d:[[2,-2,0,5,3],[2,-2,0,5,-123]]});
 more('skull','bench',{n:'仰卧臂屈伸',v:'side',d:[[5,-84,-90,0,0],[5,-84,-90,0,-105]]});
@@ -233,7 +234,7 @@ const med=a=>a.sort((x,y)=>x-y)[a.length>>1];
 const pickSide=()=>{if($('side').value!=='auto'&&!(ex().split&&T?.view!=='side'&&T))return $('side').value;
  if(ex().split&&frames.length){const q=frames.slice(-150),m=k=>med(q.map(f=>f.p[k][1])),d=m('la')-m('ra');if(ex().split===2){const X=k=>med(q.map(f=>f.p[k][0])),vw=pickView();
   if(vw==='side'){const dx=X('la')-X('ra'),fw=X('n')-(X('ls')+X('rs'))/2;if(Math.abs(dx)>.03&&Math.abs(fw)>.005)return dx*fw>0?'l':'r'}else if(Math.abs(d)>.01)return(d>0)===(vw==='front')?'l':'r'}
-  else if(Math.abs(d)>.03)return d>0?'l':'r'}let l=0,r=0;for(const f of frames)for(const k of 'sewhka'){l+=f.p['l'+k][2];r+=f.p['r'+k][2]}return T?.side==='r'?(l>r*1.08?'l':'r'):(r>l*1.08?'r':'l')};
+  else if(Math.abs(d)>.03)return d>0?'l':'r'}let l=0,r=0;for(const f of frames)for(const k of 'sewhka'){l+=f.p['l'+k][2];r+=f.p['r'+k][2]}return(T?.near||T?.side)==='r'?(l>r*1.08?'l':'r'):(r>l*1.08?'r':'l')};
 const LR=['l','r'];
 const pickView=()=>{const v=wantV();if(v!=='auto')return v;if(mode==='demo'||!frames.length)return dv();return seen()};
 const seen=()=>{
@@ -256,20 +257,23 @@ function push(f){
   q2=[(L[0]+Q[0])/2,(L[1]+Q[1])/2];const P=f.p;
   ex2={L,Q,tilt:L[1]-Q[1],hx:(P.lh[0]+P.rh[0])/2,kr:Math.min(P.lk[2],P.rk[2],P.la[2],P.ra[2])>.4?Math.abs(P.lk[0]-P.rk[0])/Math.max(.02,Math.abs(P.la[0]-P.ra[0])):null};
  }else{if(e.up?Math.min(g('s')[2],g('e')[2],q[2])<.4:Math.min(a[2],b[2],c[2])<.4)return;raw=e.up?lift(T.side):angle(a,b,c);const hp=g('h');ex2={hx:hp[2]>.4?hp[0]:null,kn:isEx('rdl','morning')&&Math.min(hp[2],g('k')[2],g('a')[2])>.4?angle(hp,g('k'),g('a')):null}}
- const S=T.s,pr=S.at(-1),v=pr&&f.t-pr.t<.5?pr.a+(raw-pr.a)*Math.min(1,(f.t-pr.t)*18):raw,i=S.length;
+ const S=T.s,pr=S.at(-1),v=pr&&pr.d===T.side&&f.t-pr.t<.5?pr.a+(raw-pr.a)*Math.min(1,(f.t-pr.t)*18):raw,i=S.length;
  const dp=face()?LR.map(d=>f.p[d+e.pt]):[g(e.pt)],sh=face()?LR.map(d=>f.p[d+'s']):[g('s')],hh=face()?LR.map(d=>f.p[d+'h']):[g('h')],av=(q,i)=>q.reduce((s,p)=>s+p[i],0)/q.length;
- S.push({t:f.t,a:v,x:q2[0],y:q2[1],...ex2,py:av(dp,e.hz?0:1),z:[...sh,...hh].every(p=>p[2]>.4)?Math.hypot(av(sh,0)-av(hh,0),av(sh,1)-av(hh,1)):null});
+ S.push({t:f.t,d:T.side,a:v,x:q2[0],y:q2[1],...ex2,py:av(dp,e.hz?0:1),z:[...sh,...hh].every(p=>p[2]>.4)?Math.hypot(av(sh,0)-av(hh,0),av(sh,1)-av(hh,1)):null});
  const [s,h,k,n]=['s','h','k','a'].map(g);
  if(face()&&/bench|push/.test($('ex').value)){const l=f.p.ls,q=f.p.rs;T.lens.push([f.t,Math.hypot(l[0]-q[0],l[1]-q[1])*.779/.23])}
  else if(Math.min(s[2],h[2],k[2],n[2])>.5)T.lens.push([f.t,Math.hypot(s[0]-h[0],s[1]-h[1])+Math.hypot(h[0]-k[0],h[1]-k[1])+Math.hypot(k[0]-n[0],k[1]-n[1])]);
  // 找来回：弯下去再伸回来算一次。第一次的幅度决定之后至少要多大才算数，所以半程也会计次
  const A=k=>S[k].a,L=T.reps.at(-1),TURN=25;
  if(L?.open){if(v>A(L.e)+.5&&f.t-S[L.e].t<.6)L.e=i;else if(f.t-S[L.e].t>.6||v<A(L.e)-8)L.open=false}
- const need=T.reps.length?Math.max(25,.4*ampOf(T.reps[0])):35;
+ if(pr&&pr.d!==T.side){T.ph=0;T.st=-1;T.mx=T.mn=T.rm=i;if(L)L.open=false}
+ const one=T.reps.find(q=>q.d===T.side),need=T.free?28:one?Math.max(25,.4*ampOf(one)):35;
  const add=()=>{let st=T.st>=0?T.st:T.mn;if(T.st>=0)for(let k=T.mn;k>T.st;k--)if(A(k)>=A(T.st)-6){st=k;break}
   const amp=(T.st>=0?A(T.st):A(T.rm))-A(T.mn),seg=S.slice(st,T.rm+1),z=med(seg.map(q=>q.z).filter(Boolean)),ys=seg.map(q=>q.py),go=Math.max(...ys)-Math.min(...ys);
   // 追踪的部位要真的上下移动，走路时关节也会弯，但不算
-  if(amp>=need&&S[T.rm].t-S[st].t>.4&&(!z||go>=.12*z))T.reps.push({s:st,b:T.mn,e:T.rm,open:true,half:T.st<0})};
+  if(amp>=need&&S[T.rm].t-S[st].t>.4&&(!z||go>=.12*z))T.reps.push({s:st,b:T.mn,e:T.rm,open:true,half:T.st<0,d:T.side});
+  // 开头从弯曲伸直的那一下，如果比下一次深很多，是上器械的准备动作，不算
+  const q=T.reps.filter(q=>q.d===T.side);if(q.length===2&&q[0].half&&A(q[0].b)<A(q[1].b)-25)T.reps.splice(T.reps.indexOf(q[0]),1)};
  const down=k=>{T.ph=2;T.st=k;T.mn=T.rm=i};
  if(T.ph===0){if(v>A(T.mx))T.mx=i;if(v<A(T.mn))T.mn=i;if(A(T.mx)-v>=TURN)down(T.mx);else if(v-A(T.mn)>=TURN){T.ph=2;T.st=-1;T.rm=i}}
  else if(T.ph===1){if(v>A(T.mx))T.mx=i;if(A(T.mx)-v>=TURN)down(T.mx)}
@@ -282,17 +286,37 @@ function push(f){
 }
 const ampOf=q=>Math.max(T.s[q.s].a,T.s[q.e].a)-T.s[q.b].a;
 // 这一组的标准：第一次弯到位又伸直是全程，否则以第一次的幅度为准
-function basis(){const q=T.reps[0],G=goal(),S=T.s,e=ex();if(!q)return{full:true,min:G,lim:G+3,top:e.hi-10};
+function basis(d=T.reps.at(-1)?.d){const q=T.reps.find(q=>q.d===d),G=goal(),S=T.s,e=ex();if(!q)return{full:true,min:G,lim:G+3,top:e.hi-10};
  const mn=S[q.b].a,tp=Math.max(S[q.s].a,S[q.e].a),full=$('rom').value==='full'||mn<=G+10&&tp>=e.hi-5;
  return full?{full,min:G,lim:Math.max(G+3,$('rom').value==='full'?0:Math.min(mn+3,G+10)),top:e.hi-10}:{full,min:Math.round(mn),lim:mn+8,top:Math.min(tp-12,e.hi-10)}}
-function redo(){T=mk();for(const f of frames)push(f);paint()}
+/* ---------- 单边动作 ----------
+   默认看靠镜头的一边。它停着不动、而另一边连续做了至少两次，才换成看另一边（被挡住的一边会乱跳，不能随便信）。 */
+let near=null,off=null,segs=[];
+const uni=()=>!!ex().uni&&T.view==='side'&&$('side').value==='auto',opp=d=>d==='l'?'r':'l',sideAt=t=>segs.some(q=>t>=q[0]&&t<q[1])?opp(T.near):T.near;
+function findSegs(){
+ const nt=i=>near.s[i].t,ot=i=>off.s[i].t,still=(a,b)=>{const v=near.s.filter(q=>q.t>=a&&q.t<=b).map(q=>q.a).sort((x,y)=>x-y);return v.length<3||v[Math.floor(v.length*.95)]-v[Math.floor(v.length*.05)]<20};
+ const out=[];let g=[];
+ const close=()=>{if(g.length>1){const a=ot(g[0].s),b=ot(g.at(-1).e);if(b-a>=4.5&&still(a,b)){const pv=near.reps.filter(q=>nt(q.e)<=a+.3).at(-1),nx=near.reps.find(q=>nt(q.s)>=b-.3);const lo=pv?nt(pv.e)+.05:0;let z=a;while(z-.2>lo&&still(z-.2,z+1.3))z-=.2;out.push([Math.max(Math.min(z,a-.6),lo),nx?nt(nx.s):1e9])}}g=[]};
+ for(const q of off.reps){const a=ot(q.s),b=ot(q.e);if(!still(a,b)){close();continue}if(g.length&&!still(ot(g.at(-1).e),a))close();g.push(q)}
+ close();return out}
+function build(){T=mk();segs=[];near=off=null;if(!uni()){T.near=null;for(const f of frames)push(f);return}
+ const m=T,go=(t,d)=>{t.side=d;T=t;for(const f of frames)push(f)};m.near=m.side;const a=mk(),b=mk();b.free=true;go(a,m.near);go(b,opp(m.near));near=a;off=b;T=m;segs=findSegs();
+ for(const f of frames){T.side=sideAt(f.t);push(f)}}
+// 返回 true 表示左右判断变了，要整段重算
+function feed(f){
+ if(!near){push(f);return false}
+ const m=T,sig=()=>near.reps.length+','+off.reps.length,was=sig();T=near;push(f);T=off;push(f);T=m;
+ if(sig()!==was){const q=findSegs();if(JSON.stringify(q)!==JSON.stringify(segs))return true}
+ T.side=sideAt(f.t);push(f);return false}
+const both=()=>T.reps.some(q=>q.d!==T.reps[0].d),nth=q=>both()?T.reps.slice(0,T.reps.indexOf(q)+1).filter(x=>x.d===q.d).length:T.reps.indexOf(q)+1,lr=a=>['l','r'].map(d=>a.filter(q=>q.d===d).length);
+function redo(){build();paint()}
 const cmPer=()=>{const R0=T.reps,t0=R0.length?T.s[R0[0].s].t-1:0,t1=R0.length?T.s[R0.at(-1).e].t+.5:1e9,a=T.lens.filter(q=>q[0]>=t0&&q[0]<=t1).map(q=>q[1]).sort((x,y)=>x-y);if(a.length<10)return null;return(+$('ht').value||170)*.779/a[Math.floor(a.length*.9)]};
 function stat(r){const S=T.s,c=cmPer(),seg=S.slice(r.s,r.e+1),ak=ex().hz?'x':'y',xs=seg.map(p=>ex().hz?p.y:p.x),ys=seg.map(p=>p[ak]),pull=ex().pull,
  t1=S[r.b].t-S[r.s].t,t2=S[r.e].t-S[r.b].t,rise=pull?Math.abs(S[r.b][ak]-S[r.s][ak]):Math.abs(S[r.e][ak]-S[r.b][ak]),up=pull?t1:t2,dn=pull?t2:t1;
  let tl=null,sh=null,kr=null;
  if(face()){const t0=seg[0].tilt,d=seg.map(p=>p.tilt-t0).reduce((m,v)=>Math.abs(v)>Math.abs(m)?v:m,0),hs=seg.map(p=>p.hx),ks=seg.map(p=>p.kr).filter(v=>v!=null).sort((x,y)=>x-y);tl=c&&d*c;sh=c&&(Math.max(...hs)-Math.min(...hs))*c;kr=legs()&&ks.length?ks[Math.floor(ks.length*.05)]:null}
  const hv=seg.map(p=>p.hx).filter(v=>v!=null),sw=!face()&&hang()&&c&&hv.length>seg.length/2?(Math.max(...hv)-Math.min(...hv))*c:null;
- const bs=basis(),lowTop=!r.open&&S[r.e].a<bs.top; const ka=seg.map(p=>p.kn).filter(v=>v!=null).sort((x,y)=>x-y),kn=ka.length>seg.length/2?ka[Math.floor(ka.length*.05)]:null;
+ const bs=basis(r.d),lowTop=!r.open&&S[r.e].a<bs.top; const ka=seg.map(p=>p.kn).filter(v=>v!=null).sort((x,y)=>x-y),kn=ka.length>seg.length/2?ka[Math.floor(ka.length*.05)]:null;
  return{kn,deg:rdeg(S[r.b].a),bad:S[r.b].a>bs.lim?1:lowTop?2:0,tl,sh,kr,sw,min:S[r.b].a,rom:c&&(Math.max(...ys)-Math.min(...ys))*c,dr:c&&(Math.max(...xs)-Math.min(...xs))*c,up:r.half&&pull?0:up,dn:r.half&&!pull?0:dn,v:c&&up>0?rise*c/100/up:null}}
 const side=v=>v==null?'–':Math.abs(v)<.5?L`持平`:v>0?L`左低 ${v.toFixed(1)} cm`:L`右低 ${(-v).toFixed(1)} cm`,TL=4,KR=.85,SW=20,KN=125,LEG={l:'左腿',r:'右腿'};
 const fx=(v,d=0,u='')=>v==null||!isFinite(v)||v===0?'–':v.toFixed(d)+u;
@@ -335,16 +359,16 @@ function draw(){
  let rs=0;for(const r of T.reps)if(r.e<=hiI||r.s<=hiI)rs=r.s;if(T.reps.length&&T.reps.at(-1).e<hiI&&T.st>=0&&T.flex&&mode==='live')rs=T.st;
  const pull=ex().pull;
  cx.lineCap=cx.lineJoin='round';
- for(let i=Math.max(1,hiI-3000);i<=hiI;i++){const p=S[i-1],q=S[i];if(q.t-p.t>.6)continue;const o=S[Math.max(0,i-4)],fl=q.a<o.a,go=pull?fl:!fl,hot=i>rs;cx.globalAlpha=hot?1:.28;cx.lineWidth=hot?4:2;cx.strokeStyle=go?'#ff5a4c':'#5aa9ff';cx.beginPath();for(const[u,v]of p.L?[[p.L,q.L],[p.Q,q.Q]]:[[[p.x,p.y],[q.x,q.y]]]){cx.moveTo(X(u[0]),Y(u[1]));cx.lineTo(X(v[0]),Y(v[1]))}cx.stroke()}
+ for(let i=Math.max(1,hiI-3000);i<=hiI;i++){const p=S[i-1],q=S[i];if(q.t-p.t>.6||q.d!==p.d)continue;const o=S[Math.max(0,i-4)],fl=q.a<o.a,go=pull?fl:!fl,hot=i>rs;cx.globalAlpha=hot?1:.28;cx.lineWidth=hot?4:2;cx.strokeStyle=go?'#ff5a4c':'#5aa9ff';cx.beginPath();for(const[u,v]of p.L?[[p.L,q.L],[p.Q,q.Q]]:[[[p.x,p.y],[q.x,q.y]]]){cx.moveTo(X(u[0]),Y(u[1]));cx.lineTo(X(v[0]),Y(v[1]))}cx.stroke()}
  cx.globalAlpha=1;
  const f=mode==='live'?frames.at(-1):frames[bis(frames,cur)];if(!f||Math.abs(f.t-(mode==='live'?f.t:cur))>.4)return;
  const bone=(a,b,al,w)=>{const p=f.p[a],q=f.p[b];if(Math.min(p[2],q[2])<.35)return;cx.globalAlpha=al;cx.lineWidth=w;cx.beginPath();cx.moveTo(X(p[0]),Y(p[1]));cx.lineTo(X(q[0]),Y(q[1]));cx.stroke()};
- cx.strokeStyle='#fff';const far=T.side==='l'?'r':'l',dm=!hasVid;
+ cx.strokeStyle='#fff';const sn=near?sideAt(f.t):T.side,far=sn==='l'?'r':'l',dm=!hasVid;
  const fc=face();if(fc){if(dm&&/squat|dead|bench|press|rdl|pulldown|upright|sumo|morning/.test($('ex').value)){const a=f.p.lw,b=f.p.rw,k=.55;cx.strokeStyle='#8c8182';cx.globalAlpha=1;cx.lineWidth=6;cx.beginPath();cx.moveTo(X(a[0]+(a[0]-b[0])*k),Y(a[1]+(a[1]-b[1])*k));cx.lineTo(X(b[0]+(b[0]-a[0])*k),Y(b[1]+(b[1]-a[1])*k));cx.stroke();cx.strokeStyle='#fff'}bone('ls','rs',.92,dm?13:4);bone('lh','rh',.92,dm?13:4)}
- for(const[sd,al,w]of[[far,fc?.92:.28,dm?(fc?13:9):2+2*fc],[T.side,dm?.92:.95,dm?13:4]])for(const b of['se','ew','sh','hk','ka'])bone(sd+b[0],sd+b[1],al,w);
+ for(const[sd,al,w]of[[far,fc?.92:.28,dm?(fc?13:9):2+2*fc],[sn,dm?.92:.95,dm?13:4]])for(const b of['se','ew','sh','hk','ka'])bone(sd+b[0],sd+b[1],al,w);
  if(dm){const n=f.p.n;cx.globalAlpha=.95;cx.fillStyle='#fff';cx.beginPath();cx.arc(X(n[0]),Y(n[1]),z*.048,0,7);cx.fill()}
  cx.globalAlpha=1;
- for(const sd of fc?LR:[T.side]){const J=f.p[sd+ex().j[1]];cx.fillStyle='#ffd21f';cx.beginPath();cx.arc(X(J[0]),Y(J[1]),6,0,7);cx.fill();
+ for(const sd of fc?LR:[sn]){const J=f.p[sd+ex().j[1]];cx.fillStyle='#ffd21f';cx.beginPath();cx.arc(X(J[0]),Y(J[1]),6,0,7);cx.fill();
  const q=f.p[sd+$('pt').value];cx.lineWidth=3;cx.strokeStyle='#0c0a0a';cx.fillStyle='#ff5a4c';cx.beginPath();cx.arc(X(q[0]),Y(q[1]),9,0,7);cx.fill();cx.stroke();
  if(fc){cx.font='600 14px sans-serif';cx.fillStyle='#fff';cx.textAlign='center';cx.fillText(sd==='l'?L`左`:L`右`,X(q[0]),Y(q[1])-16)}}
 }
@@ -353,11 +377,12 @@ const dur=()=>frames.length?frames.at(-1).t:0;
 
 function readout(){
  const S=T.s,live=mode==='live',i=live?S.length-1:bis(S,cur),done=live?T.reps:T.reps.filter(r=>r.e<=i+1);
- $('cnt').textContent=done.length;$('ang').textContent=S[i]?(face()&&!ex().up?L`约 `:'')+Math.round(rdeg(S[i].a))+'°':'–';const F=face(),K=F&&legs();$('l1').textContent=upv(L`上一次最大角度`,L`上一次最小角度`);$('l2').textContent=F?L`左右高低差`:ex().hz?L`上下偏移`:L`水平偏移`;$('l3').textContent=F?(K?L`膝宽/踝宽`:L`身体左右偏移`):L`发力速度`;
+ const dn=done.length?both()?done.filter(q=>q.d===done.at(-1).d).length:done.length:0;$('cnt').textContent=dn;$('ang').textContent=S[i]?(face()&&!ex().up?L`约 `:'')+Math.round(rdeg(S[i].a))+'°':'–';const F=face(),K=F&&legs();$('l1').textContent=upv(L`上一次最大角度`,L`上一次最小角度`);$('l2').textContent=F?L`左右高低差`:ex().hz?L`上下偏移`:L`水平偏移`;$('l3').textContent=F?(K?L`膝宽/踝宽`:L`身体左右偏移`):L`发力速度`;
  const r=done.at(-1);if(!r){$('rmin').textContent=$('rdr').textContent=$('rv').textContent='–';$('tip').textContent=S.length?'':L`还没有识别到动作`;return}
  const m=stat(r);$('rmin').textContent=(F&&!ex().up?L`约 `:'')+Math.round(m.deg)+'°';$('rdr').textContent=F?side(m.tl):fx(m.dr,1,' cm');$('rv').textContent=F?(K?fx(m.kr,2):(m.sh==null?'–':m.sh.toFixed(1)+' cm')):fx(m.v,2,' m/s');
- const w=F?[m.kr!=null&&m.kr<KR&&L`膝盖向内收`,m.tl!=null&&Math.abs(m.tl)>TL&&side(m.tl)].filter(Boolean):[];if(w.length){$('tip').textContent=L`第 ${done.length} 次：${w.join(L`，`)}`;return}
- const bs=basis();$('tip').textContent=done.length===1&&live?(bs.full?L`第一次是全程，之后以全程为准`:L`第一次是半程，之后以 ${rdeg(bs.min)}° 为准`):m.bad===1?L`第 ${done.length} 次幅度不够：离目标 ${rdeg(bs.min)}° 还差 ${Math.round(m.min-bs.min)}°`:m.bad===2?upv(L`第 ${done.length} 次没有完全放下`,L`第 ${done.length} 次没有完全伸直`):L`第 ${done.length} 次幅度达标`;
+ const w=F?[m.kr!=null&&m.kr<KR&&L`膝盖向内收`,m.tl!=null&&Math.abs(m.tl)>TL&&side(m.tl)].filter(Boolean):[];if(w.length){$('tip').textContent=L`第 ${dn} 次：${w.join(L`，`)}`;return}
+ const bs=basis(r.d);$('tip').textContent=dn===1&&live?(bs.full?L`第一次是全程，之后以全程为准`:L`第一次是半程，之后以 ${rdeg(bs.min)}° 为准`):m.bad===1?L`第 ${dn} 次幅度不够：离目标 ${rdeg(bs.min)}° 还差 ${Math.round(m.min-bs.min)}°`:m.bad===2?upv(L`第 ${dn} 次没有完全放下`,L`第 ${dn} 次没有完全伸直`):L`第 ${dn} 次幅度达标`;
+ if(both())$('tip').textContent=L`左 ${lr(done)[0]} · 右 ${lr(done)[1]}`+' · '+$('tip').textContent;
 }
 function chart(){
  const s=$('chart'),W=s.clientWidth,H=120,D=dur()||1,S=T.s,y=a=>8+(180-rdeg(a))/(ex().up?180:160)*(H-16),x=t=>t/D*W;if(!W)return;
@@ -375,9 +400,9 @@ function mini(r){const g=T.s.slice(r.s,r.e+1),xs=g.map(p=>p.x),ys=g.map(p=>p.y),
  const [c1,c2]=ex().pull?['--go','--back']:['--back','--go'];return `<svg viewBox="0 0 56 56" aria-hidden="true"><path d="${pa(r.s,r.b)}" fill="none" stroke="var(${c1})" stroke-width="2.5"/><path d="${pa(r.b,r.e)}" fill="none" stroke="var(${c2})" stroke-width="2.5"/></svg>`}
 function table(){
  const ms=T.reps.map(stat),okn=ms.filter(m=>!m.bad).length;
- const hs=ms.length?L`${W(ex().n)} ${ms.length} 次，${okn} 次达到目标幅度`:L`${W(ex().n)}：还没有完成的次数`;$('sum').textContent=two()?L`${W(VN[T.view])}：${hs}`:hs;
+ const hs=both()?L`${W(ex().n)} 左 ${lr(T.reps)[0]} 次 · 右 ${lr(T.reps)[1]} 次，${okn} 次达到目标幅度`:ms.length?L`${W(ex().n)} ${ms.length} 次，${okn} 次达到目标幅度`:L`${W(ex().n)}：还没有完成的次数`;$('sum').textContent=two()?L`${W(VN[T.view])}：${hs}`:hs;
  const C=cols(),HD=[lang==='en'?'Rep':'次',L`轨迹`,upv(L`最大角度`,L`最小角度`),...C.map(c=>c[0])];$('hd').innerHTML=HD.map(h=>`<th scope="col">${h}</th>`).join('');$('sidel').hidden=face();
- $('rows').innerHTML=ms.map((m,i)=>{const lo=m.bad;return'<tr>'+[`<b class="n">${i+1}</b>`,`<div>${mini(T.reps[i])}</div>`,`<b class="n ${lo?'go':''}">${Math.round(m.deg)}°</b>${lo?`<span class="go small">${lo===2?upv(L` 没放下`,L` 没伸直`):L` 不够`}</span>`:''}`,...C.map(c=>`<b class="n ${c[4]?.(m)?'go':''}">${c[1](m)}</b>`)].map((c,k)=>`<td data-l="${HD[k]}">${c}</td>`).join('')+'</tr>'}).join('');
+ $('rows').innerHTML=ms.map((m,i)=>{const lo=m.bad;return'<tr>'+[`<b class="n">${both()?W(T.reps[i].d==='l'?'左':'右')+' ':''}${nth(T.reps[i])}</b>`,`<div>${mini(T.reps[i])}</div>`,`<b class="n ${lo?'go':''}">${Math.round(m.deg)}°</b>${lo?`<span class="go small">${lo===2?upv(L` 没放下`,L` 没伸直`):L` 不够`}</span>`:''}`,...C.map(c=>`<b class="n ${c[4]?.(m)?'go':''}">${c[1](m)}</b>`)].map((c,k)=>`<td data-l="${HD[k]}">${c}</td>`).join('')+'</tr>'}).join('');
  $('cmnote').textContent=(mode==='demo'?L`当前是示例数据。`:'')+(ms.length&&!cmPer()?L`没有拍到全身，无法换算距离和速度。`:L`距离按身高 ${+$('ht').value||170} cm 推算。`)+(ms.length&&$('rom').value==='auto'?(basis().full?L`第一次是全程，所以整组以全程（${rdeg(basis().min)}°）为准。`:L`第一次是半程，所以整组以半程（${rdeg(basis().min)}°）为准。`):'')+(face()?L`左右指你自己的左右；高低差从每次起始姿势算起，超过 ${TL} cm 标红。`+(legs()?L`膝宽/踝宽低于 ${KR} 标红，表示膝盖向内收。`:''):'');
  $('csv').disabled=!ms.length;$('save').disabled=mode==='demo'||mode==='live'||(two()?!plan.a||!plan.b||plan.saved:!ms.length);if(ms.length&&T.view==='side'&&hang())$('cmnote').textContent+=L`身体摆动超过 ${SW} cm 标红。`;if(ms.length&&T.view==='side'&&isEx('rdl','morning'))$('cmnote').textContent+=L`膝盖低于 ${KN}° 标红，表示弯太多，比较像普通硬拉。`;if(ms.length&&ex().split)$('cmnote').textContent+=L`前腿是${W(LEG[T.side])}。`+L`换另一条腿时，要重新拍一轮。`}
 function paint(){draw();readout();chart();if(mode!=='live'&&mode!=='file')report();table();steps();buttons()}
@@ -412,7 +437,7 @@ async function loadPose(){
  try{await ready;say(L`正在启动识别`,null);pose.setOptions({modelComplexity:mc,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.5,minTrackingConfidence:.5});await pose.initialize()}catch(e){ready=null;pose=null;throw e}
 }
 async function detect(t,base){got=null;await pose.send({image:vid},base+t*1000);clock=base+t*1000;if(!got)return null;const p={},w=got.poseWorldLandmarks?{}:null;for(const k in IDX){const l=got.poseLandmarks[IDX[k]],g=w&&got.poseWorldLandmarks[IDX[k]];p[k]=[l.x*ar,l.y,l.visibility??1];if(w)w[k]=[g.x,g.y,g.z]}return{t,p,w}}
-const add=f=>{frames.push(f);if(frames.length%30===0&&(pickSide()!==T.side||pickView()!==T.view))redo();else push(f)};
+const add=f=>{frames.push(f);if(frames.length%30===0&&(pickSide()!==(T.near||T.side)||pickView()!==T.view))redo();else if(feed(f))redo()};
 let armed=false,wrong=false,opening=false,t0=0,base=0,stream=null,facing='environment',objUrl=null;
 let clip=null,recd=null,voff=0;
 // 把录像接到回放上；失败就只显示骨架
@@ -451,7 +476,7 @@ function speak(t){if($('voice').value!=='1')return;const l=lang==='en'?'en-US':'
  try{if(NTTS){window.Capacitor.nativePromise('TextToSpeech','speak',{text:t,lang:l,rate:1.1,queueStrategy:0}).catch(()=>{});return}
   if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=1.1;const v=synth.getVoices().find(v=>v.lang.replace('_','-')===l);if(v)u.voice=v;synth.speak(u)}catch(e){console.error(e)}}
 // 每次只说一个最重要的提醒
-function cue(){const n=T.reps.length,m=stat(T.reps.at(-1));if(n===1&&$('rom').value==='auto')return basis().full?L`${n}，全程`:L`${n}，半程`;if(m.bad===1)return L`${n}，幅度不够`;if(m.kr!=null&&m.kr<KR)return L`${n}，膝盖往外打开`;if(m.tl!=null&&Math.abs(m.tl)>TL)return m.tl>0?L`${n}，左边低了`:L`${n}，右边低了`;return String(n)}
+function cue(){const n=nth(T.reps.at(-1)),m=stat(T.reps.at(-1));if(n===1&&$('rom').value==='auto')return basis().full?L`${n}，全程`:L`${n}，半程`;if(m.bad===1)return L`${n}，幅度不够`;if(m.kr!=null&&m.kr<KR)return L`${n}，膝盖往外打开`;if(m.tl!=null&&Math.abs(m.tl)>TL)return m.tl>0?L`${n}，左边低了`:L`${n}，右边低了`;return String(n)}
 
 function begin(){if(plan.demo&&held&&held.ex===$('ex').value&&two())plan=held.plan;else if(plan.demo||plan.step==='r'||!two()){plan=fresh();persist()}held=null;if(two()){slot=plan.step;stepView=slot==='a'?'side':ex().b[0]}}
 async function showTake(k){const tk=plan[k];if(!tk)return;if(plan.demo){showDemo(k);return}
@@ -475,7 +500,7 @@ function steps(){
 $('steps').onclick=e=>{const b=e.target.closest('button');if(!b||mode==='live'||mode==='file')return;const{k,r}=b.dataset;
  if(r){plan[r]=null;plan.saved=false;plan.step=!plan.a?'a':'b';persist();if(plan.a||plan.b)showTake(plan.a?'a':'b');else{reset();mode='idle';T=mk();tag(()=>'');paint()}return}
  if(k==='r')$('report').scrollIntoView({behavior:'smooth'});else if(plan[k])showTake(k);else{plan.step=k;steps();buttons()}};
-function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;T=mk();for(const f of frames)push(f);const m=T.reps.map(stat);m.bs=basis();m.leg=T.side;[frames,T,ar,stepView]=o;return m}
+function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;const keep=[near,off,segs];build();const m=T.reps.map(stat);m.bs=basis();m.leg=T.side;[frames,T,ar,stepView]=o;[near,off,segs]=keep;return m}
 const mean=(m,k)=>{const a=m.map(x=>x[k]).filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
 function report(){
  const box=$('report');box.hidden=!two();if(!two())return;
@@ -541,12 +566,12 @@ async function openCam(){
  vid.srcObject=st;await vid.play().catch(()=>{});
  try{await loadPose()}catch(e){console.error(e);if(id===job){reset();mode='idle';closeCam();say(L`识别模型加载失败，请检查网络后重试。`,null,L`知道了`)}return}
  if(id!==job)return;
- ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='live';opening=false;frames=[];T=mk();steps();buttons();say(null);tag(()=>L`镜头已连接：${W(ex().n)+(two()?' '+W(VN[stepView]):'')}`);$('seek').disabled=true;pose.reset();let seenAt=performance.now(),warnAt=0,okAt=0,away=0,prevT=0,active=0,solo=false;const pre=[];
+ ar=vid.videoWidth/vid.videoHeight;hasVid=true;mode='live';opening=false;frames=[];T=mk();steps();buttons();say(null);tag(()=>L`镜头已连接：${W(ex().n)+(two()?' '+W(VN[stepView]):'')}`);$('seek').disabled=true;pose.reset();let seenAt=performance.now(),warnAt=0,okAt=0,away=0,prevT=0,active=0,solo=false,solo0=false,rd=null,rn=0;const pre=[];
  t0=performance.now();base=clock+1000;let n=0,rc=0;
  while(id===job&&mode==='live'){
   const was=armed,t=(performance.now()-t0)/1000;let f;try{f=await detect(t,base)}catch(e){console.error(e);if(armed)stopCam();closeCam();say(L`识别中断了，请重新打开摄像头。`,null,L`知道了`);return}
   if(id!==job||mode!=='live')return;
-  if(was!==armed){rc=0;away=prevT=active=0;solo=false;seenAt=performance.now();continue}
+  if(was!==armed){rc=0;away=prevT=active=0;solo=false;rd=null;rn=0;seenAt=performance.now();continue}
   ar=vid.videoWidth/vid.videoHeight||ar;
   const now=performance.now();
   if(!armed){
@@ -563,10 +588,10 @@ async function openCam(){
    if(f)add(f);draw();readout();
    if(f&&!T.reps.length)$('tip').textContent=L`看到你了，请直接开始做`;
    if(f)seenAt=now;else{$('tip').textContent=L`没看到人，请退后让全身入镜`;if(now-seenAt>6000&&now-warnAt>12000&&T.reps.length<2){warnAt=now;speak(L`看不到你，请调整位置`)}}
-   if(++n%15===0)chart();if(T.reps.length!==rc){
+   if(++n%15===0)chart();const lp=T.reps.at(-1),kn=lp?nth(lp):0;if(T.reps.length!==rc||lp&&(lp.d!==rd||kn!==rn)){
     // 先做了一次、离开过、又回来做：前面那次是准备动作，从这次重新数
-    if(solo&&T.reps.length===2){const c=T.s[T.reps[1].s].t-1.5;frames=frames.filter(f=>f.t>=c);solo=false;away=0;redo()}
-    if(T.reps.length>rc||rc===1)speak(cue());rc=T.reps.length;if(rc)learn();table()}
+    if(solo&&T.reps.length===2){const c=T.s[T.reps[1].s].t-1.5;frames=frames.filter(f=>f.t>=c);solo=false;solo0=true;rn=0;away=0;redo()}
+    {const q=T.reps.at(-1),k=q?nth(q):0;if(q&&(k>rn||rd&&q.d!==rd||rc===1&&k===1&&T.reps.length===1&&solo0))speak(rd&&q.d!==rd?(q.d==='l'?L`左边，${k}`:L`右边，${k}`):cue());rd=q?.d;rn=k}solo0=false;rc=T.reps.length;if(rc)learn();table()}
    if($('rest').value==='1'){
     const nr=T.reps.length,dt=Math.min(.5,t-prevT);prevT=t;
     if(!nr){if(t>45&&!T.flex){rc=0;away=prevT=active=0;arm(true)}}
@@ -619,10 +644,10 @@ $('voice').onchange=()=>{mem.voice=$('voice').value;store();if(mem.voice==='1')s
 $('model').onchange=()=>{mem.model=$('model').value;store()};
 const okay=t=>{$('ok').textContent=t;setTimeout(()=>$('ok').textContent='',4000)};
 function logs(){
- $('logs').innerHTML=mem.logs.map((l,i)=>{const d=new Date(l.t),day=d.toLocaleString(lang==='en'?'en-GB':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),v=(l.v?L`，平均 ${(+l.v).toFixed(2)} m/s`:'')+(l.tl!=null?L`，左右高低差平均 ${(+l.tl).toFixed(1)} cm`:'');return `<div class="log"><div><strong>${L`${W(EX[l.ex]?.n||'')} ${+l.n} 次${l.kg?` × ${+l.kg} kg`:''}`}${l.leg?' · '+W(LEG[l.leg]):''}${l.half?' · '+W('半程'):''}</strong><div class="small">${day}${EX[l.ex]?.up?L`，平均最大角度 ${Math.round(+l.min)}°${v}`:L`，平均最小角度 ${Math.round(+l.min)}°${v}`}</div></div><button data-i="${i}" aria-label="${L`删除这条记录`}">${L`删除`}</button></div>`}).join('')||`<p class="small">${L`分析完一组后点“保存这组”，记录会留在这个浏览器里。`}</p>`}
+ $('logs').innerHTML=mem.logs.map((l,i)=>{const d=new Date(l.t),day=d.toLocaleString(lang==='en'?'en-GB':'zh-CN',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}),v=(l.v?L`，平均 ${(+l.v).toFixed(2)} m/s`:'')+(l.tl!=null?L`，左右高低差平均 ${(+l.tl).toFixed(1)} cm`:'');return `<div class="log"><div><strong>${l.lr?W(EX[l.ex]?.n||'')+' '+L`左 ${+l.lr[0]} 次 · 右 ${+l.lr[1]} 次`+(l.kg?` × ${+l.kg} kg`:''):L`${W(EX[l.ex]?.n||'')} ${+l.n} 次${l.kg?` × ${+l.kg} kg`:''}`}${l.leg?' · '+W(LEG[l.leg]):''}${l.half?' · '+W('半程'):''}</strong><div class="small">${day}${EX[l.ex]?.up?L`，平均最大角度 ${Math.round(+l.min)}°${v}`:L`，平均最小角度 ${Math.round(+l.min)}°${v}`}</div></div><button data-i="${i}" aria-label="${L`删除这条记录`}">${L`删除`}</button></div>`}).join('')||`<p class="small">${L`分析完一组后点“保存这组”，记录会留在这个浏览器里。`}</p>`}
 $('logs').onclick=e=>{const i=e.target.dataset.i;if(i!=null){mem.logs.splice(i,1);store();logs()}};
-$('save').onclick=()=>{const m=T.reps.map(stat),d=two()?plan.sum:{n:m.length,half:!basis().full,min:mean(m,'deg'),v:mean(m,'v')};mem.logs.unshift({t:Date.now(),ex:$('ex').value,kg:+$('kg').value||0,...d});mem.logs.length=Math.min(mem.logs.length,200);if(two()){plan.saved=true;persist()}store();logs();table();okay(L`已保存`)};
-$('csv').onclick=()=>{const C=cols(),t=[upv(L`次数,最大角度(度)`,L`次数,最小角度(度)`),...C.map(c=>c[2].replace(',',L`，`))].join(',')+'\n'+T.reps.map((r,i)=>{const m=stat(r);return[i+1,m.deg.toFixed(1),...C.map(c=>c[3](m))].join(',')}).join('\n');navigator.clipboard.writeText(t).then(()=>okay(L`已复制，可粘贴到 Excel`),()=>okay(L`浏览器不允许复制`))};
+$('save').onclick=()=>{const m=T.reps.map(stat),d=two()?plan.sum:{...(both()?{lr:lr(T.reps)}:{}),n:m.length,half:!basis().full,min:mean(m,'deg'),v:mean(m,'v')};mem.logs.unshift({t:Date.now(),ex:$('ex').value,kg:+$('kg').value||0,...d});mem.logs.length=Math.min(mem.logs.length,200);if(two()){plan.saved=true;persist()}store();logs();table();okay(L`已保存`)};
+$('csv').onclick=()=>{const C=cols(),t=[upv(L`次数,最大角度(度)`,L`次数,最小角度(度)`),...C.map(c=>c[2].replace(',',L`，`))].join(',')+'\n'+T.reps.map((r,i)=>{const m=stat(r);return[(both()?W(T.reps[i].d==='l'?'左':'右'):'')+nth(T.reps[i]),m.deg.toFixed(1),...C.map(c=>c[3](m))].join(',')}).join('\n');navigator.clipboard.writeText(t).then(()=>okay(L`已复制，可粘贴到 Excel`),()=>okay(L`浏览器不允许复制`))};
 
 /* ---------- Google Drive ---------- */
 // 三条路：安卓 App 用系统分享；网页填了客户端 ID 就直接上传；否则用浏览器分享或下载
