@@ -89,6 +89,7 @@ header.band{padding-block:calc(18px + env(safe-area-inset-top,0px)) 18px}
 
 <style>
 #report{border-bottom:1px solid var(--line)}#report ul{margin:0 0 20px;padding:0;list-style:none;font-size:18px;line-height:1.5}#report li{padding:4px 0}#report li.go{font-weight:600}
+#report .tipx{font-weight:400;font-size:16px;color:var(--ink)}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}.two h3{margin:0 0 4px;font-size:17px}.two dl{margin:0}.two dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--line);padding:6px 0}.two dt{color:var(--soft);font-size:15px}.two dd{margin:0}.two dd b{font-size:22px}
 @media(max-width:600px){.two{grid-template-columns:minmax(0,1fr);gap:20px}}
 </style>
@@ -119,6 +120,11 @@ const IDX={n:0,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27
 const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖',a:'脚踝'};
 // j: 测角三点; hi/lo: 伸直/弯曲判定; pull: 弯曲方向是发力; d: 示例姿势 [小腿,大腿,躯干,上臂,前臂] 与竖直方向夹角
 const EN={
+'软件的观察：{}':'What the app noticed: {}','做完一组，这里会写出软件的观察。':'After a set, the app writes what it noticed here.','这些观察按固定规则从关节位置算出来，标准是初始值，只供参考。拍摄角度偏了或关节被挡住，都会影响结果。':'These notes come from fixed rules applied to joint positions. The limits are starting values and only a guide. A slanted camera or hidden joints will affect them.','{} 次里有 {} 次':'{} of {} reps',
+'拉的时候上身往后带，用身体借了力：{}，平均前后晃 {}°。':'You leaned back as you pulled and used your body to help: {}, swinging {}° on average.','上身晃动偏大，可能在借力：{}，平均晃 {}°。':'Your torso moved a lot, so you may be using momentum: {}, {}° on average.','先固定上身，再把手肘往后拉。固定不住就减一点重量。':'Set your torso first, then drive the elbows back. If you cannot hold it, lower the weight.','收紧腹部，上身保持不动。固定不住就减一点重量。':'Brace and keep your torso still. If you cannot hold it, lower the weight.','上身很稳，平均只晃 {}°。':'Your torso stayed steady, moving only {}° on average.',
+'手肘前后跑，上臂平均移动 {}°：{}。':'Your elbows drifted, with the upper arm moving {}° on average: {}.','手肘固定在同一个位置，只动前臂。':'Keep the elbows in one place and move only the forearms.','蹲到底时上身前倾平均 {}°，偏多：{}。':'You leaned forward {}° on average at the bottom, which is a lot: {}.','胸口抬高，重心放在脚掌中间。':'Lift your chest and keep the weight over mid-foot.','起身时臀部先抬、上身变得更趴：{}。':'Your hips rose first and your torso tipped forward on the way up: {}.','起身时让臀部和肩膀一起上升。':'Let the hips and shoulders rise together.',
+'身体没有成一直线，臀部往下掉：{}。':'Your body was not in a straight line and your hips sagged: {}.','身体没有成一直线，臀部抬太高：{}。':'Your body was not in a straight line and your hips were too high: {}.','收紧腹部和臀部，从肩到脚保持一直线。':'Brace your abs and glutes and keep a line from shoulders to feet.','臀部离开原来的位置：{}。':'Your hips moved off their spot: {}.','臀部和背部贴紧凳子。固定不住就减一点重量。':'Keep your hips and back on the pad. If you cannot, lower the weight.',
+'还原太快，平均只用 {} 秒：{}。':'You returned too fast, {} s on average: {}.','还原时放慢到 2 秒左右，不要让重量自己掉回去。':'Take about 2 seconds on the way back and do not let the weight drop.','最后两次的幅度比前面小 {}%。':'Your last two reps were {}% shorter than your first ones.','从第 {} 次开始，每次之间停得比较久，应该是开始累了。':'From rep {} you paused longer between reps, so you were probably getting tired.','还原有控制，平均 {} 秒。':'You controlled the way back, {} s on average.','整组都是{}，两边用力可能不平均。':'{} throughout, so your sides may not be working equally.','放轻一点，对着镜子让两手一样高。':'Go lighter and use a mirror to keep both hands level.','身体左右晃，平均 {} cm，可能在借力：{}。':'Your body swayed {} cm side to side on average, so you may be using momentum: {}.','两边高度差不多，没有明显偏向一边。':'Both sides stayed about level.','上身晃动':'Torso swing','上身晃动(度)':'Torso swing (deg)','{}，身体别晃':'{}, keep your body still',' 上身晃动超过 {}° 标红。':' Torso swing over {}° is red.',
 '转正画面':'Rotate','正在检查画面方向':'Checking which way is up',
 '{} 左 {} 次 · 右 {} 次，{} 次达到目标幅度':'{}: left {}, right {} reps, {} reached the target','左 {} · 右 {}':'Left {} · Right {}','左 {} 次 · 右 {} 次':'left {} · right {} reps','左边，{}':'Left, {}','右边，{}':'Right, {}','单边做的话，换边不用停，软件会分开计次。':'If you work one side at a time, just switch. Each side is counted separately.',
 '部位':'Body part','全部':'All','腿':'Legs','臀与后侧':'Glutes and hamstrings','胸':'Chest','背':'Back','肩':'Shoulders','手臂':'Arms','核心':'Core','脚踝':'Ankle','上下偏移':'Vertical drift','上下偏移(cm)':'Vertical drift (cm)','平均上下偏移':'Average vertical drift',
@@ -318,13 +324,54 @@ function feed(f){
 const both=()=>T.reps.some(q=>q.d!==T.reps[0].d),nth=q=>both()?T.reps.slice(0,T.reps.indexOf(q)+1).filter(x=>x.d===q.d).length:T.reps.indexOf(q)+1,lr=a=>['l','r'].map(d=>a.filter(q=>q.d===d).length);
 function redo(){build();paint()}
 const cmPer=()=>{const R0=T.reps,t0=R0.length?T.s[R0[0].s].t-1:0,t1=R0.length?T.s[R0.at(-1).e].t+.5:1e9,a=T.lens.filter(q=>q[0]>=t0&&q[0]<=t1).map(q=>q[1]).sort((x,y)=>x-y);if(a.length<10)return null;return(+$('ht').value||170)*.779/a[Math.floor(a.length*.9)]};
+/* ---------- 动作观察 ----------
+   每次动作里身体其他部位怎么动。角度都用 5%–95% 的范围，避免单帧跳动。SWING 是上身允许晃动的度数，都是初始标准。 */
+const SWING={seatrow:30,row:18,onerow:20,pulldown:22,curl:14,hammer:14,preacher:14,pushdown:14,ohext:14,press:16,seatpress:16,arnold:16,chestpress:14,fraise:14,legraise:22};
+const pct=(a,p)=>{const v=[...a].sort((x,y)=>x-y);return v[Math.min(v.length-1,Math.floor(v.length*p))]};
+function posture(q){
+ if(face())return{};const S=T.s,t0=S[q.s].t,tb=S[q.b].t,t1=S[q.e].t,d=q.d,o={},ok=(f,k)=>[...k].every(j=>f.p[d+j][2]>.5),W3=[];
+ for(let i=bis(frames,t0);i<frames.length&&frames[i].t<=t1+1e-4;i++)W3.push(frames[i]);
+ const B=W3.filter(f=>ok(f,'sh'));if(B.length<5||B.length<W3.length*.6)return o;
+ const fc=med(B.map(f=>f.p.n[0]-f.p[d+'s'][0]))>=0?1:-1,lean=f=>Math.atan2(f.p[d+'s'][0]-f.p[d+'h'][0],f.p[d+'h'][1]-f.p[d+'s'][1])/R*fc,z=med(B.map(f=>Math.hypot(f.p[d+'s'][0]-f.p[d+'h'][0],f.p[d+'s'][1]-f.p[d+'h'][1])));
+ const L=B.map(lean),near1=(t,w=.12)=>{const v=B.filter(f=>Math.abs(f.t-t)<=w).map(lean);return v.length?med(v):null};
+ o.tw=pct(L,.95)-pct(L,.05);const a=near1(t0),b=near1(tb);o.back=a!=null&&b!=null?a-b:0;o.lean=b;
+ const m=near1(tb+(t1-tb)*.35);o.tip=m!=null&&b!=null?m-b:0;
+ const U=W3.filter(f=>ok(f,'se')).map(f=>Math.atan2(f.p[d+'e'][0]-f.p[d+'s'][0],f.p[d+'e'][1]-f.p[d+'s'][1])/R);
+ // 手臂举过头时角度会从 180 跳到 -180，先转到以中位数为中心
+ if(U.length>4){const c=U[U.length>>1],V=U.map(u=>((u-c+540)%360)-180);o.arm=pct(V,.95)-pct(V,.05)}
+ const H=B.map(f=>f.p[d+'h']);o.hip=Math.hypot(pct(H.map(p=>p[0]),.95)-pct(H.map(p=>p[0]),.05),pct(H.map(p=>p[1]),.95)-pct(H.map(p=>p[1]),.05))/z;
+ const Q=W3.filter(f=>ok(f,'sha'));if(Q.length>4)o.sag=med(Q.map(f=>{const p=f.p[d+'s'],h=f.p[d+'h'],n=f.p[d+'a'],k=(h[0]-p[0])/((n[0]-p[0])||1e-6);return(h[1]-(p[1]+(n[1]-p[1])*k))/z}));
+ return o}
+function observe(){
+ const rs=T.reps,ms=rs.map(stat),n=ms.length,out=[];if(!n)return out;const x=$('ex').value,few=k=>L`${n} 次里有 ${k} 次`,avg=(k,f=ms)=>mean(f,k),hit=f=>ms.filter(f),many=q=>q.length>=Math.max(1,Math.ceil(n*.3));
+ const lim=SWING[x];
+ if(lim&&T.view==='side'){const h=hit(m=>m.tw>lim),v=avg('tw');
+  if(many(h)){const pullers=isEx('seatrow','row','onerow','pulldown')&&h.filter(m=>m.back>m.tw*.5).length>=h.length/2;out.push([1,(pullers?L`拉的时候上身往后带，用身体借了力：${few(h.length)}，平均前后晃 ${Math.round(avg('tw',h))}°。`:L`上身晃动偏大，可能在借力：${few(h.length)}，平均晃 ${Math.round(avg('tw',h))}°。`),pullers?L`先固定上身，再把手肘往后拉。固定不住就减一点重量。`:L`收紧腹部，上身保持不动。固定不住就减一点重量。`])}
+  else if(v!=null)out.push([0,L`上身很稳，平均只晃 ${Math.round(v)}°。`])}
+ if(T.view==='side'){
+  const al={curl:30,hammer:30,preacher:20,pushdown:25,ohext:25,skull:25}[x];if(al){const h=hit(m=>m.arm>al);if(many(h))out.push([1,L`手肘前后跑，上臂平均移动 ${Math.round(avg('arm',h))}°：${few(h.length)}。`,L`手肘固定在同一个位置，只动前臂。`])}
+  const ll={squat:52,frontsquat:38,goblet:42}[x];if(ll){const h=hit(m=>m.lean>ll);if(many(h))out.push([1,L`蹲到底时上身前倾平均 ${Math.round(avg('lean',h))}°，偏多：${few(h.length)}。`,L`胸口抬高，重心放在脚掌中间。`])}
+  if(isEx('squat','frontsquat','goblet','dead','sumo')){const h=hit(m=>m.tip>10);if(many(h))out.push([1,L`起身时臀部先抬、上身变得更趴：${few(h.length)}。`,L`起身时让臀部和肩膀一起上升。`])}
+  if(x==='push'){const a=hit(m=>m.sag>.14),b=hit(m=>m.sag<-.2);if(many(a))out.push([1,L`身体没有成一直线，臀部往下掉：${few(a.length)}。`,L`收紧腹部和臀部，从肩到脚保持一直线。`]);else if(many(b))out.push([1,L`身体没有成一直线，臀部抬太高：${few(b.length)}。`,L`收紧腹部和臀部，从肩到脚保持一直线。`])}
+  const hl={bench:.18,incline:.18,closebench:.18,skull:.18,legext:.2,legcurl:.2,legpress:.3}[x];if(hl){const h=hit(m=>m.hip>hl);if(many(h))out.push([1,L`臀部离开原来的位置：${few(h.length)}。`,L`臀部和背部贴紧凳子。固定不住就减一点重量。`])}
+ }
+ if(face()&&!two()){const v=avg('tl');if(v!=null&&Math.abs(v)>TL)out.push([1,L`整组都是${side(v)}，两边用力可能不平均。`,L`放轻一点，对着镜子让两手一样高。`]);else if(v!=null)out.push([0,L`两边高度差不多，没有明显偏向一边。`]);
+  const h=hit(m=>m.sh>8);if(many(h))out.push([1,L`身体左右晃，平均 ${avg('sh',h).toFixed(0)} cm，可能在借力：${few(h.length)}。`,L`收紧腹部，上身保持不动。固定不住就减一点重量。`])}
+ const D=ms.filter(m=>m.dn>0),dn=avg('dn',D),q=D.filter(m=>m.dn<.8);
+ if(many(q))out.push([1,L`还原太快，平均只用 ${avg('dn',q).toFixed(1)} 秒：${few(q.length)}。`,L`还原时放慢到 2 秒左右，不要让重量自己掉回去。`]);else if(D.length)out.push([0,L`还原有控制，平均 ${dn.toFixed(1)} 秒。`]);
+ if(!both()&&n>=6){
+  const am=rs.map(ampOf),f=(am[0]+am[1]+am[2])/3,l=(am[n-1]+am[n-2])/2;if(l<.85*f)out.push([1,L`最后两次的幅度比前面小 ${Math.round((1-l/f)*100)}%。`]);
+  // 上一次拉到底到这一次拉到底隔多久；后段明显变长就是停得久
+  const g=rs.slice(1).map((q,i)=>T.s[q.b].t-T.s[rs[i].b].t),e=med(g.slice(0,3)),k=g.findIndex((v,i)=>i>=3&&g.slice(i).every(w=>w>e*1.25));if(k>0)out.push([0,L`从第 ${k+1} 次开始，每次之间停得比较久，应该是开始累了。`])}
+ return out.sort((a,b)=>b[0]-a[0])}
+const lis=F=>`<ul>${F.map(([b,t,tip])=>`<li class="${b?'go':''}">${t}${tip?`<br><span class="tipx">${tip}</span>`:''}</li>`).join('')}</ul>`;
 function stat(r){const S=T.s,c=cmPer(),seg=S.slice(r.s,r.e+1),ak=ex().hz?'x':'y',xs=seg.map(p=>ex().hz?p.y:p.x),ys=seg.map(p=>p[ak]),pull=ex().pull,
  t1=S[r.b].t-S[r.s].t,t2=S[r.e].t-S[r.b].t,rise=pull?Math.abs(S[r.b][ak]-S[r.s][ak]):Math.abs(S[r.e][ak]-S[r.b][ak]),up=pull?t1:t2,dn=pull?t2:t1;
  let tl=null,sh=null,kr=null;
  if(face()){const t0=seg[0].tilt,d=seg.map(p=>p.tilt-t0).reduce((m,v)=>Math.abs(v)>Math.abs(m)?v:m,0),hs=seg.map(p=>p.hx),ks=seg.map(p=>p.kr).filter(v=>v!=null).sort((x,y)=>x-y);tl=c&&d*c;sh=c&&(Math.max(...hs)-Math.min(...hs))*c;kr=legs()&&ks.length?ks[Math.floor(ks.length*.05)]:null}
  const hv=seg.map(p=>p.hx).filter(v=>v!=null),sw=!face()&&hang()&&c&&hv.length>seg.length/2?(Math.max(...hv)-Math.min(...hv))*c:null;
  const bs=basis(r.d),lowTop=!r.open&&S[r.e].a<bs.top; const ka=seg.map(p=>p.kn).filter(v=>v!=null).sort((x,y)=>x-y),kn=ka.length>seg.length/2?ka[Math.floor(ka.length*.05)]:null;
- return{kn,deg:rdeg(S[r.b].a),bad:S[r.b].a>bs.lim?1:lowTop?2:0,tl,sh,kr,sw,min:S[r.b].a,rom:c&&(Math.max(...ys)-Math.min(...ys))*c,dr:c&&(Math.max(...xs)-Math.min(...xs))*c,up:r.half&&pull?0:up,dn:r.half&&!pull?0:dn,v:c&&up>0?rise*c/100/up:null}}
+ return{...posture(r),kn,deg:rdeg(S[r.b].a),bad:S[r.b].a>bs.lim?1:lowTop?2:0,tl,sh,kr,sw,min:S[r.b].a,rom:c&&(Math.max(...ys)-Math.min(...ys))*c,dr:c&&(Math.max(...xs)-Math.min(...xs))*c,up:r.half&&pull?0:up,dn:r.half&&!pull?0:dn,v:c&&up>0?rise*c/100/up:null}}
 const side=v=>v==null?'–':Math.abs(v)<.5?L`持平`:v>0?L`左低 ${v.toFixed(1)} cm`:L`右低 ${(-v).toFixed(1)} cm`,TL=4,KR=.85,SW=20,KN=125,LEG={l:'左腿',r:'右腿'};
 const fx=(v,d=0,u='')=>v==null||!isFinite(v)||v===0?'–':v.toFixed(d)+u;
 
@@ -415,7 +462,7 @@ function chart(){
 function head(){const p=$('ph');if(p){const X=(mode==='live'?1:cur/(dur()||1))*$('chart').clientWidth;p.setAttribute('x1',X);p.setAttribute('x2',X)}$('seek').value=mode==='live'?1000:cur/(dur()||1)*1000}
 const N=(v,d)=>v==null?'':v.toFixed(d);
 const cols=()=>[[L`移动距离`,m=>fx(m.rom,0,' cm'),L`移动距离(cm)`,m=>N(m.rom,1)],
- ...(face()?[[L`左右高低差`,m=>side(m.tl),L`高低差(cm，正数=左低)`,m=>N(m.tl,1),m=>Math.abs(m.tl)>TL],[L`身体偏移`,m=>m.sh==null?'–':m.sh.toFixed(1)+' cm',L`身体偏移(cm)`,m=>N(m.sh,1)],...(legs()?[[L`膝宽/踝宽`,m=>fx(m.kr,2),L`膝宽/踝宽`,m=>N(m.kr,2),m=>m.kr!=null&&m.kr<KR]]:[])]:[[ex().hz?L`上下偏移`:L`水平偏移`,m=>fx(m.dr,1,' cm'),ex().hz?L`上下偏移(cm)`:L`水平偏移(cm)`,m=>N(m.dr,1)],...(hang()?[[L`身体摆动`,m=>m.sw==null?'–':m.sw.toFixed(1)+' cm',L`身体摆动(cm)`,m=>N(m.sw,1),m=>m.sw>SW]]:[]),...(isEx('rdl','morning')?[[L`膝盖角度`,m=>fx(m.kn,0,'°'),L`膝盖角度(度)`,m=>N(m.kn,0),m=>m.kn!=null&&m.kn<KN]]:[])]),
+ ...(face()?[[L`左右高低差`,m=>side(m.tl),L`高低差(cm，正数=左低)`,m=>N(m.tl,1),m=>Math.abs(m.tl)>TL],[L`身体偏移`,m=>m.sh==null?'–':m.sh.toFixed(1)+' cm',L`身体偏移(cm)`,m=>N(m.sh,1)],...(legs()?[[L`膝宽/踝宽`,m=>fx(m.kr,2),L`膝宽/踝宽`,m=>N(m.kr,2),m=>m.kr!=null&&m.kr<KR]]:[])]:[[ex().hz?L`上下偏移`:L`水平偏移`,m=>fx(m.dr,1,' cm'),ex().hz?L`上下偏移(cm)`:L`水平偏移(cm)`,m=>N(m.dr,1)],...(hang()?[[L`身体摆动`,m=>m.sw==null?'–':m.sw.toFixed(1)+' cm',L`身体摆动(cm)`,m=>N(m.sw,1),m=>m.sw>SW]]:[]),...(isEx('rdl','morning')?[[L`膝盖角度`,m=>fx(m.kn,0,'°'),L`膝盖角度(度)`,m=>N(m.kn,0),m=>m.kn!=null&&m.kn<KN]]:[]),...(SWING[$('ex').value]?[[L`上身晃动`,m=>fx(m.tw,0,'°'),L`上身晃动(度)`,m=>N(m.tw,0),m=>m.tw>SWING[$('ex').value]]]:[])]),
  [L`发力`,m=>fx(m.up,1,L` 秒`),L`发力(秒)`,m=>N(m.up,2)],[L`还原`,m=>fx(m.dn,1,L` 秒`),L`还原(秒)`,m=>N(m.dn,2)],[L`发力速度`,m=>fx(m.v,2,' m/s'),L`发力速度(m/s)`,m=>N(m.v,3)]];
 function mini(r){const g=T.s.slice(r.s,r.e+1),xs=g.map(p=>p.x),ys=g.map(p=>p.y),a=Math.min(...xs),b=Math.min(...ys),w=Math.max(...xs)-a,h=Math.max(...ys)-b,k=48/Math.max(w,h,.01),sg=mirror?-1:1;
  const pa=(i,j)=>T.s.slice(i,j+1).map((p,n)=>(n?'L':'M')+(28+sg*(p.x-a-w/2)*k).toFixed(1)+' '+(28+(p.y-b-h/2)*k).toFixed(1)).join('');
@@ -425,7 +472,7 @@ function table(){
  const hs=both()?L`${W(ex().n)} 左 ${lr(T.reps)[0]} 次 · 右 ${lr(T.reps)[1]} 次，${okn} 次达到目标幅度`:ms.length?L`${W(ex().n)} ${ms.length} 次，${okn} 次达到目标幅度`:L`${W(ex().n)}：还没有完成的次数`;$('sum').textContent=two()?L`${W(VN[T.view])}：${hs}`:hs;
  const C=cols(),HD=[lang==='en'?'Rep':'次',L`轨迹`,upv(L`最大角度`,L`最小角度`),...C.map(c=>c[0])];$('hd').innerHTML=HD.map(h=>`<th scope="col">${h}</th>`).join('');$('sidel').hidden=face();
  $('rows').innerHTML=ms.map((m,i)=>{const lo=m.bad;return'<tr>'+[`<b class="n">${both()?W(T.reps[i].d==='l'?'左':'右')+' ':''}${nth(T.reps[i])}</b>`,`<div>${mini(T.reps[i])}</div>`,`<b class="n ${lo?'go':''}">${Math.round(m.deg)}°</b>${lo?`<span class="go small">${lo===2?upv(L` 没放下`,L` 没伸直`):L` 不够`}</span>`:''}`,...C.map(c=>`<b class="n ${c[4]?.(m)?'go':''}">${c[1](m)}</b>`)].map((c,k)=>`<td data-l="${HD[k]}">${c}</td>`).join('')+'</tr>'}).join('');
- $('cmnote').textContent=(mode==='demo'?L`当前是示例数据。`:'')+(ms.length&&!cmPer()?L`没有拍到全身，无法换算距离和速度。`:L`距离按身高 ${+$('ht').value||170} cm 推算。`)+(ms.length&&$('rom').value==='auto'?(basis().full?L`第一次是全程，所以整组以全程（${rdeg(basis().min)}°）为准。`:L`第一次是半程，所以整组以半程（${rdeg(basis().min)}°）为准。`):'')+(face()?L`左右指你自己的左右；高低差从每次起始姿势算起，超过 ${TL} cm 标红。`+(legs()?L`膝宽/踝宽低于 ${KR} 标红，表示膝盖向内收。`:''):'');
+ $('cmnote').textContent=(T.view==='side'&&SWING[$('ex').value]&&ms.length?L` 上身晃动超过 ${SWING[$('ex').value]}° 标红。`:'')+(mode==='demo'?L`当前是示例数据。`:'')+(ms.length&&!cmPer()?L`没有拍到全身，无法换算距离和速度。`:L`距离按身高 ${+$('ht').value||170} cm 推算。`)+(ms.length&&$('rom').value==='auto'?(basis().full?L`第一次是全程，所以整组以全程（${rdeg(basis().min)}°）为准。`:L`第一次是半程，所以整组以半程（${rdeg(basis().min)}°）为准。`):'')+(face()?L`左右指你自己的左右；高低差从每次起始姿势算起，超过 ${TL} cm 标红。`+(legs()?L`膝宽/踝宽低于 ${KR} 标红，表示膝盖向内收。`:''):'');
  $('csv').disabled=!ms.length;$('save').disabled=mode==='demo'||mode==='live'||(two()?!plan.a||!plan.b||plan.saved:!ms.length);if(ms.length&&T.view==='side'&&hang())$('cmnote').textContent+=L`身体摆动超过 ${SW} cm 标红。`;if(ms.length&&T.view==='side'&&isEx('rdl','morning'))$('cmnote').textContent+=L`膝盖低于 ${KN}° 标红，表示弯太多，比较像普通硬拉。`;if(ms.length&&ex().split)$('cmnote').textContent+=L`前腿是${W(LEG[T.side])}。`+L`换另一条腿时，要重新拍一轮。`}
 function paint(){draw();readout();chart();if(mode!=='live'&&mode!=='file')report();table();steps();buttons()}
 
@@ -498,7 +545,7 @@ function speak(t){if($('voice').value!=='1')return;const l=lang==='en'?'en-US':'
  try{if(NTTS){window.Capacitor.nativePromise('TextToSpeech','speak',{text:t,lang:l,rate:1.1,queueStrategy:0}).catch(()=>{});return}
   if(!synth)return;synth.cancel();const u=new SpeechSynthesisUtterance(t);u.lang=l;u.rate=1.1;const v=synth.getVoices().find(v=>v.lang.replace('_','-')===l);if(v)u.voice=v;synth.speak(u)}catch(e){console.error(e)}}
 // 每次只说一个最重要的提醒
-function cue(){const n=nth(T.reps.at(-1)),m=stat(T.reps.at(-1));if(n===1&&$('rom').value==='auto')return basis().full?L`${n}，全程`:L`${n}，半程`;if(m.bad===1)return L`${n}，幅度不够`;if(m.kr!=null&&m.kr<KR)return L`${n}，膝盖往外打开`;if(m.tl!=null&&Math.abs(m.tl)>TL)return m.tl>0?L`${n}，左边低了`:L`${n}，右边低了`;return String(n)}
+function cue(){const n=nth(T.reps.at(-1)),m=stat(T.reps.at(-1));if(n===1&&$('rom').value==='auto')return basis().full?L`${n}，全程`:L`${n}，半程`;if(m.bad===1)return L`${n}，幅度不够`;if(m.kr!=null&&m.kr<KR)return L`${n}，膝盖往外打开`;if(m.tw>SWING[$('ex').value]&&nth(T.reps.at(-1))%2===0)return L`${n}，身体别晃`;if(m.tl!=null&&Math.abs(m.tl)>TL)return m.tl>0?L`${n}，左边低了`:L`${n}，右边低了`;return String(n)}
 
 function begin(){if(plan.demo&&held&&held.ex===$('ex').value&&two())plan=held.plan;else if(plan.demo||plan.step==='r'||!two()){plan=fresh();persist()}held=null;if(two()){slot=plan.step;stepView=slot==='a'?'side':ex().b[0]}}
 async function showTake(k){const tk=plan[k];if(!tk)return;if(plan.demo){showDemo(k);return}
@@ -522,14 +569,14 @@ function steps(){
 $('steps').onclick=e=>{const b=e.target.closest('button');if(!b||mode==='live'||mode==='file')return;const{k,r}=b.dataset;
  if(r){plan[r]=null;plan.saved=false;plan.step=!plan.a?'a':'b';persist();if(plan.a||plan.b)showTake(plan.a?'a':'b');else{reset();mode='idle';T=mk();tag(()=>'');paint()}return}
  if(k==='r')$('report').scrollIntoView({behavior:'smooth'});else if(plan[k])showTake(k);else{plan.step=k;steps();buttons()}};
-function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;const keep=[near,off,segs];build();const m=T.reps.map(stat);m.bs=basis();m.leg=T.side;[frames,T,ar,stepView]=o;[near,off,segs]=keep;return m}
+function measure(tk){const o=[frames,T,ar,stepView];frames=tk.frames;ar=tk.ar;stepView=tk.view;T=null;const keep=[near,off,segs];build();const m=T.reps.map(stat);m.bs=basis();m.leg=T.side;m.obs=observe();[frames,T,ar,stepView]=o;[near,off,segs]=keep;return m}
 const mean=(m,k)=>{const a=m.map(x=>x[k]).filter(v=>v!=null);return a.length?a.reduce((s,v)=>s+v,0)/a.length:null};
 function report(){
- const box=$('report');box.hidden=!two();if(!two())return;
+ const box=$('report');box.hidden=false;if(!two()){const O=observe();box.innerHTML=`<h2>${L`软件的观察：${W(ex().n)}`}</h2>`+(O.length?lis(O)+`<p class="small">${mode==='demo'?L`当前是示例数据。`:''}${L`这些观察按固定规则从关节位置算出来，标准是初始值，只供参考。拍摄角度偏了或关节被挡住，都会影响结果。`}</p>`:`<p>${L`做完一组，这里会写出软件的观察。`}</p>`);return}
  if(!plan.a||!plan.b){const k=!plan.a&&!plan.b?needName('a')+' + '+needName('b'):needName(plan.a?'b':'a');box.innerHTML=`<h2>${L`综合报告`}</h2><p>${L`还差${k}。两个角度都拍完，才会出综合报告，也才能保存。`}</p>`;return}
  const A=measure(plan.a),B=measure(plan.b),n=A.length,bad=A.filter(m=>m.bad).length,b2=A.filter(m=>m.bad===2).length,bs=A.bs,deep=bs.full?0:A.filter(m=>m.min<=goal()+3).length,isP=hang(),sw=mean(A,'sw'),tl=mean(B,'tl'),over=B.filter(m=>Math.abs(m.tl)>TL).length,kn=B.filter(m=>m.kr!=null&&m.kr<KR).length,vs=A.map(m=>m.v).filter(Boolean),slow=vs.length>1?Math.round((1-vs.at(-1)/Math.max(...vs))*100):0,ra=mean(A,'rom'),rb=mean(B,'rom'),df=ra&&rb?Math.round(Math.abs(ra-rb)/Math.max(ra,rb)*100):0,F=[];
  plan.sum={n,...(ex().split?{leg:A.leg}:{}),half:!bs.full,min:mean(A,'deg'),v:mean(A,'v'),tl:mean(B.map(m=>({x:m.tl==null?null:Math.abs(m.tl)})),'x')};
- if(n!==B.length)F.push([1,L`两组次数不同（${n} 次和 ${B.length} 次），对照结果只能参考。`]);
+ F.push(...A.obs);if(n!==B.length)F.push([1,L`两组次数不同（${n} 次和 ${B.length} 次），对照结果只能参考。`]);
  if(!bs.full)F.push([0,L`整组按半程（${rdeg(bs.min)}°）来看。`]);
  F.push(bad?[1,L`${n} 次里有 ${bad} 次幅度比标准短。`+(b2?upv(L`其中 ${b2} 次没有完全放下。`,L`其中 ${b2} 次没有完全伸直。`):'')]:[0,bs.full?L`每一次都达到目标角度 ${rdeg(bs.min)}°。`:L`${n} 次都和第一次的幅度一致。`]);
  if(deep)F.push([0,L`有 ${deep} 次其实做到了全程。`]);
@@ -542,10 +589,10 @@ function report(){
  if(slow>=20)F.push([1,L`最后一次发力速度比最快的一次慢 ${slow}%。`]);
  if(df>15)F.push([1,L`两组的移动距离相差 ${df}%，可能是累了，也可能是手机位置不同。`]);
  const cm=(v,d=1)=>v==null?'–':v.toFixed(d)+' cm',kr=B.map(m=>m.kr).filter(v=>v!=null),dl=(v,a)=>`<div><h3>${L`${W(VN[v])}看到的`}</h3><dl>${a.map(([t,x])=>`<div><dt>${t}</dt><dd><b class="n">${x}</b></dd></div>`).join('')}</dl></div>`;
- box.innerHTML=`<h2>${L`综合报告：${W(ex().n)}`}</h2><ul>${F.map(([b,t])=>`<li class="${b?'go':''}">${t}</li>`).join('')}</ul><div class="two">`+
+ box.innerHTML=`<h2>${L`综合报告：${W(ex().n)}`}</h2>${lis(F.sort((a,b)=>(b[0]-a[0])))}<div class="two">`+
  dl('side',[[L`次数`,n],...(ex().split?[[L`前腿`,W(LEG[A.leg])]]:[]),[L`行程`,bs.full?L`全程（${rdeg(bs.min)}°）`:L`半程（${rdeg(bs.min)}°）`],[upv(L`平均最大角度`,L`平均最小角度`),Math.round(plan.sum.min)+'°'],[L`达到目标`,L`${n-bad} / ${n} 次`],isP?[L`平均身体摆动`,cm(sw)]:[L`平均水平偏移`,cm(mean(A,'dr'))],[L`平均移动距离`,cm(ra,0)],[L`平均发力速度`,fx(plan.sum.v,2,' m/s')]])+
  dl(plan.b.view,[[L`次数`,B.length],...(ex().split?[[L`前腿`,W(LEG[B.leg])]]:[]),[L`平均左右高低差`,side(tl)],[L`平均身体左右偏移`,cm(mean(B,'sh'))],...(legs()?[[L`最小膝宽/踝宽`,kr.length?Math.min(...kr).toFixed(2):'–']]:[]),[L`平均移动距离`,cm(rb,0)]])+
- `</div><p class="small" style="margin-top:14px">${plan.demo?L`当前是示例数据。`:''}${L`两组是分开做的，所以只比较整组，不逐次对应。标红标准是初始值，不是教练标准。`}</p>`}
+ `</div><p class="small" style="margin-top:14px">${plan.demo?L`当前是示例数据。`:''}${L`两组是分开做的，所以只比较整组，不逐次对应。标红标准是初始值，不是教练标准。`} ${L`这些观察按固定规则从关节位置算出来，标准是初始值，只供参考。拍摄角度偏了或关节被挡住，都会影响结果。`}</p>`}
 
 $('demo').onclick=()=>{if(!plan.demo&&(plan.a||plan.b)&&!plan.saved&&plan.step!=='r')held={plan,ex:$('ex').value};showDemo()};
 $('msgb').onclick=()=>{if(mode==='file'){job++;return}const f=act;say(null);if(f)f(0);else if(mode==='idle'){const k=plan.a?'a':plan.b?'b':null;k?showTake(k):showDemo()}};
@@ -632,7 +679,7 @@ async function openCam(){
      else if(t-active>4)$('tip').textContent=L`组内休息，最多再等 ${Math.ceil(Math.min(REST-(t-active),CAP-(t-end)))} 秒`}}}
   await new Promise(r=>requestAnimationFrame(r))}
 }
-function stopCam(drop){job++;trim();if(recd&&recd.m.state!=='inactive'){recd.keep=true;recd.m.stop()}armed=wrong=false;vid.srcObject=null;hasVid=false;mode='replay';$('seek').disabled=false;tag(()=>L`刚才这组的回放`);cur=0;setPlay(false);redo();if(drop!==true){if(!two())speak(L`${T.reps.length} 次，结束`);finish()}}
+function stopCam(drop){job++;trim();if(recd&&recd.m.state!=='inactive'){recd.keep=true;recd.m.stop()}armed=wrong=false;vid.srcObject=null;hasVid=false;mode='replay';$('seek').disabled=false;tag(()=>L`刚才这组的回放`);cur=0;setPlay(false);redo();if(drop!==true){if(!two()){const O=observe().find(q=>q[0]);speak(L`${T.reps.length} 次，结束`+(O?'。'+O[1]:''))}finish()}}
 
 const ev=(n,ms=8000)=>new Promise((ok,no)=>{const c=()=>{clearTimeout(z);vid.removeEventListener(n,a);vid.removeEventListener('error',b)},a=()=>{c();ok()},b=()=>{c();no(Error('video'))},z=setTimeout(b,ms);vid.addEventListener(n,a);vid.addEventListener('error',b)});
 const go=async t=>{const w=ev('seeked');vid.currentTime=t;await w};
