@@ -120,6 +120,7 @@ const IDX={n:0,ls:11,rs:12,le:13,re:14,lw:15,rw:16,lh:23,rh:24,lk:25,rk:26,la:27
 const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖',a:'脚踝'};
 // j: 测角三点; hi/lo: 伸直/弯曲判定; pull: 弯曲方向是发力; d: 示例姿势 [小腿,大腿,躯干,上臂,前臂] 与竖直方向夹角
 const EN={
+'顶到最高时小腿没有垂直，平均斜 {}°：{}。':'At the top your shins were not vertical, off by {}° on average: {}.','调整脚的位置，顶起时膝盖在脚踝正上方。':'Move your feet so your knees sit above your ankles at the top.','起身太快，平均只用 {} 秒，可能是用甩的：{}。':'You came up too fast, {} s on average, so you may be swinging up: {}.','慢慢卷起来，用腹部带动，不要甩手或甩头。':'Curl up slowly from the abs. Do not throw your arms or head.','蹲下时上身晃动偏大，平均 {}°：{}。':'Your torso moved a lot as you lowered, {}° on average: {}.','先站稳再往下蹲，上身的角度从头到尾保持一样。':'Find your balance first, then lower while keeping the same torso angle.','每一次的幅度都达到标准。':'Every rep reached the standard range.',
 '软件的观察：{}':'What the app noticed: {}','做完一组，这里会写出软件的观察。':'After a set, the app writes what it noticed here.','这些观察按固定规则从关节位置算出来，标准是初始值，只供参考。拍摄角度偏了或关节被挡住，都会影响结果。':'These notes come from fixed rules applied to joint positions. The limits are starting values and only a guide. A slanted camera or hidden joints will affect them.','{} 次里有 {} 次':'{} of {} reps',
 '拉的时候上身往后带，用身体借了力：{}，平均前后晃 {}°。':'You leaned back as you pulled and used your body to help: {}, swinging {}° on average.','上身晃动偏大，可能在借力：{}，平均晃 {}°。':'Your torso moved a lot, so you may be using momentum: {}, {}° on average.','先固定上身，再把手肘往后拉。固定不住就减一点重量。':'Set your torso first, then drive the elbows back. If you cannot hold it, lower the weight.','收紧腹部，上身保持不动。固定不住就减一点重量。':'Brace and keep your torso still. If you cannot hold it, lower the weight.','上身很稳，平均只晃 {}°。':'Your torso stayed steady, moving only {}° on average.',
 '手肘前后跑，上臂平均移动 {}°：{}。':'Your elbows drifted, with the upper arm moving {}° on average: {}.','手肘固定在同一个位置，只动前臂。':'Keep the elbows in one place and move only the forearms.','蹲到底时上身前倾平均 {}°，偏多：{}。':'You leaned forward {}° on average at the bottom, which is a lot: {}.','胸口抬高，重心放在脚掌中间。':'Lift your chest and keep the weight over mid-foot.','起身时臀部先抬、上身变得更趴：{}。':'Your hips rose first and your torso tipped forward on the way up: {}.','起身时让臀部和肩膀一起上升。':'Let the hips and shoulders rise together.',
@@ -301,7 +302,7 @@ const ampOf=q=>Math.max(T.s[q.s].a,T.s[q.e].a)-T.s[q.b].a;
 // 这一组的标准：第一次弯到位又伸直是全程，否则以第一次的幅度为准
 function basis(d=T.reps.at(-1)?.d){const q=T.reps.find(q=>q.d===d),G=goal(),S=T.s,e=ex();if(!q)return{full:true,min:G,lim:G+3,top:e.hi-10};
  const mn=S[q.b].a,tp=Math.max(S[q.s].a,S[q.e].a),full=$('rom').value==='full'||mn<=G+10&&tp>=e.hi-5;
- return full?{full,min:G,lim:Math.max(G+3,$('rom').value==='full'?0:Math.min(mn+3,G+10)),top:e.hi-10}:{full,min:Math.round(mn),lim:mn+8,top:Math.min(tp-12,e.hi-10)}}
+ return full?{full,min:G,lim:G+8,top:e.hi-10}:{full,min:Math.round(mn),lim:mn+8,top:Math.min(tp-12,e.hi-10)}}
 /* ---------- 单边动作 ----------
    默认看靠镜头的一边。它停着不动、而另一边连续做了至少两次，才换成看另一边（被挡住的一边会乱跳，不能随便信）。 */
 let near=null,off=null,segs=[];
@@ -326,7 +327,7 @@ function redo(){build();paint()}
 const cmPer=()=>{const R0=T.reps,t0=R0.length?T.s[R0[0].s].t-1:0,t1=R0.length?T.s[R0.at(-1).e].t+.5:1e9,a=T.lens.filter(q=>q[0]>=t0&&q[0]<=t1).map(q=>q[1]).sort((x,y)=>x-y);if(a.length<10)return null;return(+$('ht').value||170)*.779/a[Math.floor(a.length*.9)]};
 /* ---------- 动作观察 ----------
    每次动作里身体其他部位怎么动。角度都用 5%–95% 的范围，避免单帧跳动。SWING 是上身允许晃动的度数，都是初始标准。 */
-const SWING={seatrow:30,row:18,onerow:20,pulldown:22,curl:14,hammer:14,preacher:14,pushdown:14,ohext:14,press:16,seatpress:16,arnold:16,chestpress:14,fraise:14,legraise:22};
+const SWING={seatrow:30,row:18,onerow:20,pulldown:22,curl:14,hammer:14,preacher:14,pushdown:14,ohext:14,press:16,seatpress:16,arnold:16,chestpress:14,fraise:14,legraise:22,dip:28};
 const pct=(a,p)=>{const v=[...a].sort((x,y)=>x-y);return v[Math.min(v.length-1,Math.floor(v.length*p))]};
 function posture(q){
  if(face())return{};const S=T.s,t0=S[q.s].t,tb=S[q.b].t,t1=S[q.e].t,d=q.d,o={},ok=(f,k)=>[...k].every(j=>f.p[d+j][2]>.5),W3=[];
@@ -334,7 +335,7 @@ function posture(q){
  const B=W3.filter(f=>ok(f,'sh'));if(B.length<5||B.length<W3.length*.6)return o;
  const fc=med(B.map(f=>f.p.n[0]-f.p[d+'s'][0]))>=0?1:-1,lean=f=>Math.atan2(f.p[d+'s'][0]-f.p[d+'h'][0],f.p[d+'h'][1]-f.p[d+'s'][1])/R*fc,z=med(B.map(f=>Math.hypot(f.p[d+'s'][0]-f.p[d+'h'][0],f.p[d+'s'][1]-f.p[d+'h'][1])));
  const L=B.map(lean),near1=(t,w=.12)=>{const v=B.filter(f=>Math.abs(f.t-t)<=w).map(lean);return v.length?med(v):null};
- o.tw=pct(L,.95)-pct(L,.05);const a=near1(t0),b=near1(tb);o.back=a!=null&&b!=null?a-b:0;o.lean=b;
+ o.tw=pct(L,.95)-pct(L,.05);const a=near1(t0),b=near1(tb);o.back=a!=null&&b!=null?a-b:0;o.lean=b;{const v=W3.filter(f=>Math.abs(f.t-t1)<=.15&&ok(f,'ka')).map(f=>Math.abs(Math.atan2(f.p[d+'k'][0]-f.p[d+'a'][0],f.p[d+'a'][1]-f.p[d+'k'][1])/R));o.shin=v.length?med(v):null}
  const m=near1(tb+(t1-tb)*.35);o.tip=m!=null&&b!=null?m-b:0;
  const U=W3.filter(f=>ok(f,'se')).map(f=>Math.atan2(f.p[d+'e'][0]-f.p[d+'s'][0],f.p[d+'e'][1]-f.p[d+'s'][1])/R);
  // 手臂举过头时角度会从 180 跳到 -180，先转到以中位数为中心
@@ -352,11 +353,15 @@ function observe(){
   const al={curl:30,hammer:30,preacher:20,pushdown:25,ohext:25,skull:25}[x];if(al){const h=hit(m=>m.arm>al);if(many(h))out.push([1,L`手肘前后跑，上臂平均移动 ${Math.round(avg('arm',h))}°：${few(h.length)}。`,L`手肘固定在同一个位置，只动前臂。`])}
   const ll={squat:52,frontsquat:38,goblet:42}[x];if(ll){const h=hit(m=>m.lean>ll);if(many(h))out.push([1,L`蹲到底时上身前倾平均 ${Math.round(avg('lean',h))}°，偏多：${few(h.length)}。`,L`胸口抬高，重心放在脚掌中间。`])}
   if(isEx('squat','frontsquat','goblet','dead','sumo')){const h=hit(m=>m.tip>10);if(many(h))out.push([1,L`起身时臀部先抬、上身变得更趴：${few(h.length)}。`,L`起身时让臀部和肩膀一起上升。`])}
+  if(isEx('bss','lunge')){const h=hit(m=>m.tw>25);if(many(h))out.push([1,L`蹲下时上身晃动偏大，平均 ${Math.round(avg('tw',h))}°：${few(h.length)}。`,L`先站稳再往下蹲，上身的角度从头到尾保持一样。`]);else if(avg('tw')!=null)out.push([0,L`上身很稳，平均只晃 ${Math.round(avg('tw'))}°。`])}
+  if(x==='thrust'){const h=hit(m=>m.shin>20);if(many(h))out.push([1,L`顶到最高时小腿没有垂直，平均斜 ${Math.round(avg('shin',h))}°：${few(h.length)}。`,L`调整脚的位置，顶起时膝盖在脚踝正上方。`])}
+  if(x==='situp'){const h=hit(m=>m.up>0&&m.up<.7);if(many(h))out.push([1,L`起身太快，平均只用 ${avg('up',h).toFixed(1)} 秒，可能是用甩的：${few(h.length)}。`,L`慢慢卷起来，用腹部带动，不要甩手或甩头。`])}
   if(x==='push'){const a=hit(m=>m.sag>.14),b=hit(m=>m.sag<-.2);if(many(a))out.push([1,L`身体没有成一直线，臀部往下掉：${few(a.length)}。`,L`收紧腹部和臀部，从肩到脚保持一直线。`]);else if(many(b))out.push([1,L`身体没有成一直线，臀部抬太高：${few(b.length)}。`,L`收紧腹部和臀部，从肩到脚保持一直线。`])}
   const hl={bench:.18,incline:.18,closebench:.18,skull:.18,legext:.2,legcurl:.2,legpress:.3}[x];if(hl){const h=hit(m=>m.hip>hl);if(many(h))out.push([1,L`臀部离开原来的位置：${few(h.length)}。`,L`臀部和背部贴紧凳子。固定不住就减一点重量。`])}
  }
  if(face()&&!two()){const v=avg('tl');if(v!=null&&Math.abs(v)>TL)out.push([1,L`整组都是${side(v)}，两边用力可能不平均。`,L`放轻一点，对着镜子让两手一样高。`]);else if(v!=null)out.push([0,L`两边高度差不多，没有明显偏向一边。`]);
   const h=hit(m=>m.sh>8);if(many(h))out.push([1,L`身体左右晃，平均 ${avg('sh',h).toFixed(0)} cm，可能在借力：${few(h.length)}。`,L`收紧腹部，上身保持不动。固定不住就减一点重量。`])}
+ if(!two()){const k=hit(m=>m.bad).length,k2=hit(m=>m.bad===2).length;out.push(k?[1,L`${n} 次里有 ${k} 次幅度比标准短。`+(k2?upv(L`其中 ${k2} 次没有完全放下。`,L`其中 ${k2} 次没有完全伸直。`):'')]:[0,L`每一次的幅度都达到标准。`])}
  const D=ms.filter(m=>m.dn>0),dn=avg('dn',D),q=D.filter(m=>m.dn<.8);
  if(many(q))out.push([1,L`还原太快，平均只用 ${avg('dn',q).toFixed(1)} 秒：${few(q.length)}。`,L`还原时放慢到 2 秒左右，不要让重量自己掉回去。`]);else if(D.length)out.push([0,L`还原有控制，平均 ${dn.toFixed(1)} 秒。`]);
  if(!both()&&n>=6){
