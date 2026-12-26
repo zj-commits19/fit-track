@@ -121,7 +121,7 @@ const PTS={w:'手腕（杠铃）',s:'肩膀',e:'手肘',h:'髋部',k:'膝盖',a:
 const EN={
 '{} 左 {} 次 · 右 {} 次，{} 次达到目标幅度':'{}: left {}, right {} reps, {} reached the target','左 {} · 右 {}':'Left {} · Right {}','左 {} 次 · 右 {} 次':'left {} · right {} reps','左边，{}':'Left, {}','右边，{}':'Right, {}','单边做的话，换边不用停，软件会分开计次。':'If you work one side at a time, just switch. Each side is counted separately.',
 '部位':'Body part','全部':'All','腿':'Legs','臀与后侧':'Glutes and hamstrings','胸':'Chest','背':'Back','肩':'Shoulders','手臂':'Arms','核心':'Core','脚踝':'Ankle','上下偏移':'Vertical drift','上下偏移(cm)':'Vertical drift (cm)','平均上下偏移':'Average vertical drift',
-'前蹲':'Front squat','高脚杯深蹲':'Goblet squat','弓步蹲':'Split squat / lunge','腿举':'Leg press','坐姿腿屈伸':'Leg extension','腿弯举':'Leg curl','相扑硬拉':'Sumo deadlift','早安体前屈':'Good morning','上斜卧推':'Incline press','窄距卧推':'Close-grip bench press','坐姿推胸':'Seated chest press','坐姿划船':'Seated row','单臂哑铃划船':'One-arm dumbbell row','阿诺德推举':'Arnold press','锤式弯举':'Hammer curl','牧师凳弯举':'Preacher curl','绳索下压':'Triceps pushdown','颈后臂屈伸':'Overhead triceps extension','仰卧臂屈伸':'Skull crusher','仰卧起坐':'Sit-up','悬垂举腿':'Hanging leg raise',
+'前蹲':'Front squat','高脚杯深蹲':'Goblet squat','弓步蹲':'Split squat / lunge','腿举':'Leg press','坐姿腿屈伸':'Leg extension','腿弯举':'Leg curl','相扑硬拉':'Sumo deadlift','早安体前屈':'Good morning','上斜卧推':'Incline press','窄距卧推':'Close-grip bench press','坐姿推胸':'Seated chest press','坐姿绳索划船':'Seated cable row','单臂哑铃划船':'One-arm dumbbell row','阿诺德推举':'Arnold press','锤式弯举':'Hammer curl','牧师凳弯举':'Preacher curl','绳索下压':'Triceps pushdown','颈后臂屈伸':'Overhead triceps extension','仰卧臂屈伸':'Skull crusher','仰卧起坐':'Sit-up','悬垂举腿':'Hanging leg raise',
 '软件看不出正手还是反手，记录以你选的动作为准。':'The app cannot tell your grip. The log uses the exercise you choose.','原地做，前后脚不要换位置。走动的弓步算不准。':'Stay in place and keep your feet where they are. Walking lunges are not measured well.','把正在做的那只手朝向镜头。':'Keep the working arm facing the camera.','器械不要挡住膝盖和脚踝。':'Make sure the machine does not hide your knees and ankles.','双手不要遮住肩膀和髋部。':'Do not cover your shoulders and hips with your hands.',
 '反手引体向上':'Chin-up',
 '坐姿推举':'Seated press','侧平举':'Lateral raise','前平举':'Front raise','俯身飞鸟':'Bent-over reverse fly','直立划船':'Upright row','手臂抬起角度':'Arm raise angle','上一次最大角度':'Last rep max angle','最大角度':'Max angle','平均最大角度':'Average max angle','，平均最大角度 {}°{}':', average max angle {}°{}','次数,最大角度(度)':'Rep,Max angle (deg)',
@@ -197,7 +197,7 @@ more('morning','rdl',{n:'早安体前屈',pt:'s',d:[[3,-3,0,205,20],[3,-25,70,27
 more('incline','bench',{n:'上斜卧推',v:'side',line:1,d:[[5,-84,-50,10,0],[5,-84,-50,115,6]]});
 more('closebench','bench',{n:'窄距卧推'});
 more('chestpress','seatpress',{n:'坐姿推胸',b:0,v:'side',hz:1,goal:85,d:[[5,-85,-5,95,92],[5,-85,-5,215,100]]});
-more('seatrow','chestpress',{n:'坐姿划船',goal:90,pull:1,d:[[5,-85,0,102,98],[5,-85,-6,228,122]]});
+more('seatrow','chestpress',{n:'坐姿绳索划船',goal:90,pull:1,d:[[5,-85,0,102,98],[5,-85,-6,228,122]]});
 more('onerow','row',{uni:1,n:'单臂哑铃划船',v:'side',tip:'把正在做的那只手朝向镜头。'});
 more('arnold','seatpress',{n:'阿诺德推举'});
 more('hammer','curl',{n:'锤式弯举'});
@@ -210,7 +210,7 @@ more('legraise','situp',{n:'悬垂举腿',hi:155,goal:105,pt:'k',o:0,fix:'w',tip
 EX.chin.tip='软件看不出正手还是反手，记录以你选的动作为准。';
 const GR=[['腿','squat frontsquat goblet bss lunge legpress legext'],['臀与后侧','dead rdl sumo morning thrust legcurl'],['胸','bench incline closebench pushup chestpress dip'],['背','pull chin pulldown row onerow seatrow'],['肩','press seatpress arnold lateral fraise fly upright'],['手臂','curl hammer preacher pushdown ohext skull'],['核心','situp legraise']].map(([n,k])=>[n,k.replace('pushup','push').split(' ')]);
 const isEx=(...a)=>a.includes($('ex').value),hang=()=>isEx('pull','chin');
-const fill=()=>{const g=$('part').value||'',v=$('ex').value,q=$('pt').value,op=k=>`<option value="${k}">${W(EX[k].n)}</option>`;
+const fill=()=>{const g=$('part').value||'',v=$('ex').value,q=$('pt').value,op=k=>`<option value="${k}">${W(EX[k].n)}${lang==='zh'&&EN[EX[k].n]?' '+EN[EX[k].n]:''}</option>`;
  $('part').innerHTML=`<option value="">${W('全部')}</option>`+GR.map(([n],i)=>`<option value="${i+1}">${W(n)}</option>`).join('');$('part').value=g;
  $('ex').innerHTML=GR.map(([n,k],i)=>g&&+g!==i+1?'':g?k.map(op).join(''):`<optgroup label="${W(n)}">${k.map(op).join('')}</optgroup>`).join('');if(v)$('ex').value=v;
  $('pt').innerHTML=Object.entries(PTS).map(([k,n])=>`<option value="${k}">${W(n)}</option>`).join('');if(q)$('pt').value=q};
