@@ -275,6 +275,8 @@ function push(f){
   if(amp>=need&&S[T.rm].t-S[st].t>.4&&(!z||go>=.12*z))T.reps.push({s:st,b:T.mn,e:T.rm,open:true,half:T.st<0,d:T.side});
   // 开头从弯曲伸直的那一下，如果比下一次深很多，是上器械的准备动作，不算
   const q=T.reps.filter(q=>q.d===T.side);if(q.length===2&&q[0].half&&A(q[0].b)<A(q[1].b)-25)T.reps.splice(T.reps.indexOf(q[0]),1);
+  // 开头一两下的弯曲幅度不到后面两次的一半，而后面两次又差不多：是拿把手、坐稳时带到的，不算
+  {const w=T.reps.filter(q=>q.d===T.side);if(w.length===3||w.length===4){const[a,b]=w.slice(-2).map(ampOf),big=(a+b)/2;if(Math.abs(a-b)<.3*big)T.reps=T.reps.filter(q=>q.d!==T.side||w.indexOf(q)>=w.length-2||ampOf(q)>=.5*big)}}
   // 一组动作里，臀部每次都回到同一个位置。换了位置：前面不到三次的是准备动作；已经做了三次以上，后来的才是多余的
   const m=T.reps.filter(q=>q.d===T.side),n=m.at(-1),p=m.at(-2),far=(a,b,k)=>a?.hp&&b?.hp&&(a.z||b.z)&&Math.hypot(a.hp[0]-b.hp[0],a.hp[1]-b.hp[1])>k*(a.z||b.z);
   if(p){if(far(S[n.e],S[p.e],.5)){if(m.length>3)T.reps.pop();else T.reps=T.reps.filter(q=>q.d!==T.side||q===n)}}
